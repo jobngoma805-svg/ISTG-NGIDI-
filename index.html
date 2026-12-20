@@ -146,7 +146,7 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:18px 0}
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import {getFirestore,collection,addDoc,query,orderBy,onSnapshot,serverTimestamp,doc,setDoc,getDoc,updateDoc,getDocs,where} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
- 
+
 const firebaseConfig={
  apiKey:"AIzaSyAtOYr3JcwySFxFIhxd5LCzCvHHjTkX8Ic",
  authDomain:"istg-ngidi.firebaseapp.com",
@@ -165,8 +165,8 @@ function canParticipate(){return !!currentUser && (isAdmin || currentProfile?.st
 let privateContacts=[],activeConversationId=null,activeRecipient=null;
 let privateMessagesUnsubscribe=null,conversationsUnsubscribe=null,generalMessagesUnsubscribe=null;
 let conversationMessageListeners={},generalUnread=0,privateUnread=0,notificationTimer=null,firstGeneralSnapshot=true;
-
- function addText(parent,tag,text,className=""){
+ 
+function addText(parent,tag,text,className=""){
  const el=document.createElement(tag);el.textContent=text;if(className)el.className=className;parent.appendChild(el);return el;
 }
 function updateBadges(){
@@ -312,7 +312,6 @@ function renderContacts(list){
 }
 window.filterContacts=()=>{
  const search=document.getElementById("contactSearch").value.trim().toLowerCase();
-
  renderContacts(privateContacts.filter(m=>(m.fullName||"").toLowerCase().includes(search)||(m.department||"").toLowerCase().includes(search)||(m.promotion||"").toLowerCase().includes(search)));
 };
 function stopConversationListeners(){
@@ -336,7 +335,8 @@ function listenForPrivateNotifications(conversations){
   },error=>console.error("Notification privée :",error));
  });
 }
-window.loadPrivateData=async()=>{
+
+ window.loadPrivateData=async()=>{
  const status=document.getElementById("privateAccessStatus");
  if(!canParticipate()){status.textContent="Votre compte doit être actif pour utiliser la messagerie privée.";document.getElementById("contactList").textContent="Accès non disponible.";return;}
  status.textContent="Messagerie privée activée.";
@@ -421,14 +421,16 @@ onAuthStateChanged(auth,async user=>{
  const connected=!!user;
  document.getElementById("userStatus").textContent=connected?"Connecté : "+(currentProfile?.fullName||user.email):"Connectez-vous pour participer.";
  document.getElementById("accountStatus").textContent=connected?"Vous êtes connecté à la communauté.":"Vous n'êtes pas connecté.";
- document.getElementById("photoSection").classList.toggle("hidden",!connected||!currentProfile||isAdmin);
+ document.getElementById("photoSection").classList.toggle("hidden",!connected||!currentProfile);
  if(connected&&currentProfile){
-  const roleNames={student:"Étudiant",teacher_pending:"Enseignant (en attente)",teacher:"Enseignant",teacher_rejected:"Enseignant (demande refusée)"};
+  const roleNames={student:"Étudiant",teacher_pending:"Enseignant (en attente)",teacher:"Enseignant",teacher_rejected:"Enseignant (demande refusée)",admin:"Administrateur"};
   const info=document.getElementById("profileInfo");info.innerHTML="";
-  [["Nom",currentProfile.fullName],["E-mail",currentProfile.email],["Statut",roleNames[currentProfile.role]||currentProfile.role],["Promotion",currentProfile.promotion||"Non applicable"],["Filière / Département",currentProfile.department||"Non renseigné"],["État du compte",currentProfile.status||"Non défini"]].forEach(([k,v])=>{
+  const displayedRole=isAdmin?"Administrateur":(roleNames[currentProfile.role]||currentProfile.role||"Membre");
+  const displayedStatus=isAdmin?"Actif":(currentProfile.status||"Non défini");
+  [["Nom",currentProfile.fullName||user.displayName||"Administrateur ISTG-NGIDI"],["E-mail",currentProfile.email||user.email],["Statut",displayedRole],["Promotion",currentProfile.promotion||"Non applicable"],["Filière / Département",currentProfile.department||currentProfile.filiere||(isAdmin?"Administration":"Non renseigné")],["État du compte",displayedStatus]].forEach(([k,v])=>{
    const p=document.createElement("p"),b=document.createElement("strong");b.textContent=k+" : ";p.append(b,document.createTextNode(v||"Non renseigné"));info.appendChild(p);
   });
-  document.getElementById("profilePhoto").src=currentProfile.photoURL||"";
+  document.getElementById("profilePhoto").src=currentProfile.photoURL||"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='100%25' height='100%25' rx='60' fill='%23e8f0fb'/%3E%3Ctext x='50%25' y='57%25' text-anchor='middle' font-size='42' fill='%23123d75'%3E%3F%3C/text%3E%3C/svg%3E";
  }else{
   document.getElementById("profileInfo").textContent="Connectez-vous pour consulter votre profil.";
   document.getElementById("profilePhoto").src="";
