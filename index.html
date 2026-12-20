@@ -5,27 +5,56 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ISTG-NGIDI | Communauté</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#17243b}
-header{background:#123d75;color:white;padding:22px 16px;text-align:center}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#f3f6fb;color:#17243b
+}
+header{
+ background:#123d75;color:white;
+ padding:22px 16px;text-align:center
+}
 header h1{margin:0;font-size:25px}
 header p{margin:8px 0 0}
-nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;background:white;padding:12px}
-button{border:0;border-radius:8px;padding:12px 16px;background:#1769c2;color:white;font-weight:bold;cursor:pointer}
+nav{
+ display:flex;gap:8px;justify-content:center;
+ flex-wrap:wrap;background:white;padding:12px
+}
+button{
+ border:0;border-radius:8px;padding:12px 16px;
+ background:#1769c2;color:white;font-weight:bold;
+ cursor:pointer
+}
 nav button{background:#e8f0fb;color:#123d75}
 main{max-width:700px;margin:20px auto;padding:12px}
-.card{background:white;padding:20px;border-radius:14px;margin-bottom:16px;box-shadow:0 3px 12px #0000000d}
+.card{
+ background:white;padding:20px;border-radius:14px;
+ margin-bottom:16px;box-shadow:0 3px 12px #0000000d
+}
 h2{color:#123d75}
-input,select,textarea{width:100%;padding:13px;margin:7px 0 14px;border:1px solid #ccd5e1;border-radius:8px;font-size:16px}
+input,select,textarea{
+ width:100%;padding:13px;margin:7px 0 14px;
+ border:1px solid #ccd5e1;border-radius:8px;
+ font-size:16px
+}
 textarea{min-height:80px}
 .hidden{display:none}
-#chatMessages{height:300px;overflow-y:auto;background:#f5f7fa;padding:10px;border-radius:8px}
-.msg{background:white;border-radius:8px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
+#chatMessages{
+ height:300px;overflow-y:auto;background:#f5f7fa;
+ padding:10px;border-radius:8px
+}
+.msg{
+ background:white;border-radius:8px;
+ padding:10px;margin:8px 0;overflow-wrap:anywhere
+}
 .small{font-size:12px;color:#64748b}
 footer{text-align:center;padding:20px;color:#667}
+.status{padding:12px;background:#e8f0fb;border-radius:8px}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -36,69 +65,172 @@ footer{text-align:center;padding:20px;color:#667}
 
 <nav>
 <button onclick="show('home')">Accueil</button>
-<button onclick="show('account')">Connexion</button>
+<button onclick="show('account')">Connexion / Inscription</button>
 <button onclick="show('chat')">Discussion</button>
 <button onclick="show('announcements')">Annonces</button>
+<button onclick="show('profile')">Mon profil</button>
 </nav>
 
 <main>
+
 <section id="home" class="card">
 <h2>Bienvenue dans notre communauté !</h2>
-<p>Un espace numérique pour réunir les étudiants, enseignants et membres de l'administration de l'ISTG-NGIDI.</p>
-<p>Échangeons, partageons nos connaissances et construisons notre avenir ensemble.</p>
-<button onclick="show('account')">Rejoindre la communauté</button>
+<p>
+Un espace numérique pour réunir les étudiants,
+les enseignants et les membres de l'administration
+de l'ISTG-NGIDI.
+</p>
+<p>
+Échangeons, partageons nos connaissances et
+construisons notre avenir ensemble.
+</p>
+<button onclick="show('account')">
+Rejoindre la communauté
+</button>
 </section>
 
 <section id="account" class="card hidden">
+
 <h2>Créer un compte</h2>
-<input id="name" placeholder="Nom complet">
-<input id="email" type="email" placeholder="Adresse e-mail">
-<input id="password" type="password" placeholder="Mot de passe">
+
+<label>Nom complet</label>
+<input id="name" placeholder="Votre nom complet">
+
+<label>Adresse e-mail</label>
+<input id="email" type="email" placeholder="Votre adresse e-mail">
+
+<label>Mot de passe</label>
+<input id="password" type="password" placeholder="Minimum 6 caractères">
+
+<label>Vous êtes :</label>
+<select id="role" onchange="changeRole()">
+<option value="">Choisir votre statut</option>
+<option value="student">Étudiant</option>
+<option value="teacher">Enseignant</option>
+</select>
+
+<div id="studentFields" class="hidden">
+
+<label>Votre promotion</label>
 <select id="promotion">
 <option value="">Choisir votre promotion</option>
-<option>G1</option><option>G2</option><option>G3</option>
-<option>L1</option><option>L2</option>
+<option value="G1">G1</option>
+<option value="G2">G2</option>
+<option value="G3">G3</option>
+<option value="L1">L1</option>
+<option value="L2">L2</option>
 </select>
+
+</div>
+
+<div id="teacherFields" class="hidden">
+
+<label>Votre département / filière</label>
+<input id="department" placeholder="Exemple : Informatique">
+
+<p class="small">
+Votre statut d'enseignant devra être vérifié
+par l'administration de l'ISTG-NGIDI.
+</p>
+
+</div>
+
 <button onclick="register()">S'inscrire</button>
+
 <hr>
+
 <h2>Déjà membre ?</h2>
-<input id="loginEmail" type="email" placeholder="Adresse e-mail">
-<input id="loginPassword" type="password" placeholder="Mot de passe">
+
+<label>Adresse e-mail</label>
+<input id="loginEmail" type="email" placeholder="Votre adresse e-mail">
+
+<label>Mot de passe</label>
+<input id="loginPassword" type="password" placeholder="Votre mot de passe">
+
 <button onclick="login()">Se connecter</button>
+
 <p id="accountStatus"></p>
+
 <button onclick="logout()">Se déconnecter</button>
+
+</section>
+
+<section id="profile" class="card hidden">
+
+<h2>Mon profil</h2>
+<div id="profileInfo" class="status">
+Connectez-vous pour consulter votre profil.
+</div>
+
 </section>
 
 <section id="chat" class="card hidden">
+
 <h2>Discussion générale</h2>
+
 <p id="userStatus">Connectez-vous pour participer.</p>
+
 <div id="chatMessages"></div>
-<textarea id="messageInput" placeholder="Écrivez votre message..."></textarea>
+
+<textarea id="messageInput"
+placeholder="Écrivez votre message..."></textarea>
+
 <button onclick="sendMessage()">Envoyer le message</button>
+
 </section>
 
 <section id="announcements" class="card hidden">
+
 <h2>Annonces de l'Institut</h2>
-<p>Bienvenue sur l'espace des annonces officielles de l'ISTG-NGIDI.</p>
-<p>Les informations importantes de l'administration seront publiées ici.</p>
+
+<p>
+Bienvenue sur l'espace des annonces officielles
+de l'ISTG-NGIDI.
+</p>
+
+<p>
+Les informations importantes de l'administration
+seront publiées ici.
+</p>
+
 </section>
+
 </main>
 
-<footer>© 2026 ISTG-NGIDI – Communauté officielle</footer>
+<footer>
+© 2026 ISTG-NGIDI – Communauté officielle
+</footer>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
-import {
- getAuth, createUserWithEmailAndPassword,
- signInWithEmailAndPassword, signOut,
- onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-import {
- getFirestore, collection, addDoc, query,
- orderBy, onSnapshot, serverTimestamp, doc, setDoc
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-// Configuration de ton projet ISTG-NGIDI
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
+import {
+ getAuth,
+ createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,
+ signOut,
+ onAuthStateChanged
+}
+from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+import {
+ getFirestore,
+ collection,
+ addDoc,
+ query,
+ orderBy,
+ onSnapshot,
+ serverTimestamp,
+ doc,
+ setDoc,
+ getDoc
+}
+from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+// Configuration Firebase ISTG-NGIDI
+
 const firebaseConfig = {
  apiKey: "AIzaSyAtOYr3JcwySFxFIhxd5LCzCvHHjTkX8Ic",
  authDomain: "istg-ngidi.firebaseapp.com",
@@ -115,92 +247,284 @@ const db = getFirestore(app);
 let currentUser = null;
 let currentProfile = null;
 
+// Navigation
+
 window.show = function(id){
- document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.querySelectorAll("main section").forEach(s=>{
+  s.classList.add("hidden");
+ });
  document.getElementById(id).classList.remove("hidden");
 };
 
-window.register = async function(){
- const name=document.getElementById("name").value.trim();
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const promotion=document.getElementById("promotion").value;
- if(!name||!email||!password||!promotion){alert("Remplissez tous les champs.");return;}
- try{
-  const credential=await createUserWithEmailAndPassword(auth,email,password);
-  await setDoc(doc(db,"members",credential.user.uid),{
-   fullName:name,email,promotion,role:"student"
-  });
-  alert("Compte créé avec succès !");
- }catch(e){alert("Erreur : "+e.message);}
+// Affichage des champs selon le statut
+
+window.changeRole = function(){
+
+ const role = document.getElementById("role").value;
+
+ document.getElementById("studentFields")
+ .classList.toggle("hidden",role !== "student");
+
+ document.getElementById("teacherFields")
+ .classList.toggle("hidden",role !== "teacher");
+
 };
 
-window.login = async function(){
+// Inscription
+
+window.register = async function(){
+
+ const name = document.getElementById("name").value.trim();
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+ const role = document.getElementById("role").value;
+
+ const promotion = document.getElementById("promotion").value;
+ const department = document.getElementById("department").value.trim();
+
+ if(!name || !email || !password || !role){
+  alert("Remplissez tous les champs obligatoires.");
+  return;
+ }
+
+ if(password.length < 6){
+  alert("Le mot de passe doit contenir au moins 6 caractères.");
+  return;
+ }
+
+ if(role === "student" && !promotion){
+  alert("Veuillez choisir votre promotion.");
+  return;
+ }
+
+ if(role === "teacher" && !department){
+  alert("Veuillez indiquer votre département ou filière.");
+  return;
+ }
+
  try{
+
+  const credential = await createUserWithEmailAndPassword(
+   auth,email,password
+  );
+
+  const profile = {
+   fullName:name,
+   email:email,
+   role:role === "student" ? "student" : "teacher_pending",
+   promotion:role === "student" ? promotion : "",
+   department:role === "teacher" ? department : "",
+   status:role === "teacher" ? "pending" : "active",
+   createdAt:serverTimestamp()
+  };
+
+  await setDoc(
+   doc(db,"members",credential.user.uid),
+   profile
+  );
+
+  alert(
+   role === "student"
+   ? "Bienvenue ! Votre compte étudiant est créé."
+   : "Votre demande d'inscription comme enseignant est envoyée. Elle attend la validation de l'administration."
+  );
+
+  show("profile");
+
+ }catch(error){
+
+  alert("Erreur : " + error.message);
+
+ }
+
+};
+
+// Connexion
+
+window.login = async function(){
+
+ try{
+
   await signInWithEmailAndPassword(
    auth,
    document.getElementById("loginEmail").value.trim(),
    document.getElementById("loginPassword").value
   );
+
   alert("Connexion réussie !");
- }catch(e){alert("Erreur : "+e.message);}
+
+  show("profile");
+
+ }catch(error){
+
+  alert("Erreur : " + error.message);
+
+ }
+
 };
+
+// Déconnexion
 
 window.logout = async function(){
- await signOut(auth);
- alert("Déconnexion effectuée.");
+
+ try{
+  await signOut(auth);
+  alert("Déconnexion effectuée.");
+  show("home");
+ }catch(error){
+  alert("Erreur : " + error.message);
+ }
+
 };
 
+// Surveillance de la connexion
+
 onAuthStateChanged(auth,async user=>{
- currentUser=user;
- currentProfile=null;
+
+ currentUser = user;
+ currentProfile = null;
+
  if(user){
+
   try{
-   const {getDoc}=await import("https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js");
-   const result=await getDoc(doc(db,"members",user.uid));
-   if(result.exists()) currentProfile=result.data();
-  }catch(e){console.error(e);}
+
+   const result = await getDoc(doc(db,"members",user.uid));
+
+   if(result.exists()){
+    currentProfile = result.data();
+   }
+
+  }catch(error){
+   console.error(error);
+  }
+
  }
- document.getElementById("userStatus").textContent=
- user ? "Connecté : "+(currentProfile?.fullName || user.email) : "Connectez-vous pour participer.";
- document.getElementById("accountStatus").textContent=
- user ? "Connecté à la communauté." : "Vous n'êtes pas connecté.";
+
+ const connected = user ? true : false;
+
+ document.getElementById("userStatus").textContent =
+ connected
+ ? "Connecté : " + (currentProfile?.fullName || user.email)
+ : "Connectez-vous pour participer.";
+
+ document.getElementById("accountStatus").textContent =
+ connected
+ ? "Vous êtes connecté à la communauté."
+ : "Vous n'êtes pas connecté.";
+
+ if(connected && currentProfile){
+
+  let roleName = "Étudiant";
+
+  if(currentProfile.role === "teacher_pending"){
+   roleName = "Enseignant (en attente de validation)";
+  }
+
+  if(currentProfile.role === "teacher"){
+   roleName = "Enseignant";
+  }
+
+  document.getElementById("profileInfo").innerHTML = "";
+
+  const info = [
+   ["Nom",currentProfile.fullName],
+   ["E-mail",currentProfile.email],
+   ["Statut",roleName],
+   ["Promotion",currentProfile.promotion || "Non applicable"],
+   ["Département",currentProfile.department || "Non renseigné"]
+  ];
+
+  info.forEach(([label,value])=>{
+   const p = document.createElement("p");
+   const strong = document.createElement("strong");
+   strong.textContent = label + " : ";
+   p.append(strong,document.createTextNode(value));
+   document.getElementById("profileInfo").appendChild(p);
+  });
+
+ }else{
+
+  document.getElementById("profileInfo").textContent =
+  "Connectez-vous pour consulter votre profil.";
+
+ }
+
 });
 
-const messagesQuery=query(collection(db,"messages"),orderBy("createdAt"));
+// Discussion générale
+
+const messagesQuery = query(
+ collection(db,"messages"),
+ orderBy("createdAt")
+);
+
 onSnapshot(messagesQuery,snapshot=>{
- const area=document.getElementById("chatMessages");
- area.innerHTML="";
+
+ const area = document.getElementById("chatMessages");
+ area.innerHTML = "";
+
  snapshot.forEach(item=>{
-  const data=item.data();
-  const div=document.createElement("div");
-  div.className="msg";
-  const strong=document.createElement("strong");
-  strong.textContent=data.senderName || "Membre";
-  const p=document.createElement("p");
-  p.textContent=data.message || "";
+
+  const data = item.data();
+
+  const div = document.createElement("div");
+  div.className = "msg";
+
+  const strong = document.createElement("strong");
+  strong.textContent = data.senderName || "Membre";
+
+  const p = document.createElement("p");
+  p.textContent = data.message || "";
+
   div.append(strong,p);
   area.appendChild(div);
+
  });
- area.scrollTop=area.scrollHeight;
+
+ area.scrollTop = area.scrollHeight;
+
 },error=>console.error(error));
 
-window.sendMessage=async function(){
- if(!currentUser){alert("Connectez-vous d'abord.");return;}
- const input=document.getElementById("messageInput");
- const message=input.value.trim();
+// Envoi de messages
+
+window.sendMessage = async function(){
+
+ if(!currentUser){
+  alert("Connectez-vous d'abord.");
+  return;
+ }
+
+ if(currentProfile?.status === "pending"){
+  alert("Votre compte est en attente de validation.");
+  return;
+ }
+
+ const input = document.getElementById("messageInput");
+ const message = input.value.trim();
+
  if(!message)return;
+
  try{
+
   await addDoc(collection(db,"messages"),{
    senderId:currentUser.uid,
    senderName:currentProfile?.fullName || currentUser.email,
-   message,
+   message:message,
    promotion:currentProfile?.promotion || "",
    createdAt:serverTimestamp()
   });
-  input.value="";
- }catch(e){alert("Envoi impossible : "+e.message);}
+
+  input.value = "";
+
+ }catch(error){
+
+  alert("Envoi impossible : " + error.message);
+
+ }
+
 };
+
 </script>
+
 </body>
 </html>
