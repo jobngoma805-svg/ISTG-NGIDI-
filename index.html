@@ -161,11 +161,12 @@ const db=getFirestore(app);
 const CLOUDINARY_NAME="iru2yu2o";
 const UPLOAD_PRESET="istg_ngidi_photos";
 let currentUser=null,currentProfile=null,isAdmin=false,selectedPhoto=null;
+function canParticipate(){return !!currentUser && (isAdmin || currentProfile?.status === "active");}
 let privateContacts=[],activeConversationId=null,activeRecipient=null;
 let privateMessagesUnsubscribe=null,conversationsUnsubscribe=null,generalMessagesUnsubscribe=null;
 let conversationMessageListeners={},generalUnread=0,privateUnread=0,notificationTimer=null,firstGeneralSnapshot=true;
- 
-function addText(parent,tag,text,className=""){
+
+ function addText(parent,tag,text,className=""){
  const el=document.createElement(tag);el.textContent=text;if(className)el.className=className;parent.appendChild(el);return el;
 }
 function updateBadges(){
@@ -232,8 +233,7 @@ window.register=async()=>{
  }catch(e){alert("Erreur : "+e.message);}
 };
 window.login=async()=>{
-
-  try{
+ try{
   await signInWithEmailAndPassword(auth,document.getElementById("loginEmail").value.trim(),document.getElementById("loginPassword").value);
   alert("Connexion réussie !");show("profile");
  }catch(e){alert("Erreur : "+e.message);}
@@ -312,6 +312,7 @@ function renderContacts(list){
 }
 window.filterContacts=()=>{
  const search=document.getElementById("contactSearch").value.trim().toLowerCase();
+
  renderContacts(privateContacts.filter(m=>(m.fullName||"").toLowerCase().includes(search)||(m.department||"").toLowerCase().includes(search)||(m.promotion||"").toLowerCase().includes(search)));
 };
 function stopConversationListeners(){
@@ -337,7 +338,7 @@ function listenForPrivateNotifications(conversations){
 }
 window.loadPrivateData=async()=>{
  const status=document.getElementById("privateAccessStatus");
- if(!currentUser||!currentProfile||currentProfile.status!=="active"){status.textContent="Votre compte doit être actif pour utiliser la messagerie privée.";document.getElementById("contactList").textContent="Accès non disponible.";return;}
+ if(!canParticipate()){status.textContent="Votre compte doit être actif pour utiliser la messagerie privée.";document.getElementById("contactList").textContent="Accès non disponible.";return;}
  status.textContent="Messagerie privée activée.";
  try{
   const membersSnap=await getDocs(collection(db,"members"));
@@ -360,7 +361,7 @@ window.loadPrivateData=async()=>{
  }catch(e){status.textContent="Erreur : "+e.message;}
 };
 window.openPrivateConversation=async member=>{
- if(!currentUser||!currentProfile||currentProfile.status!=="active"){alert("Votre compte doit être actif pour envoyer des messages.");return;}
+ if(!canParticipate()){alert("Votre compte doit être actif pour envoyer des messages.");return;}
  if(member.id===currentUser.uid)return;
  try{
   const participants=[currentUser.uid,member.id].sort(),conversationId=participants.join("_"),conversationRef=doc(db,"conversations",conversationId);
@@ -386,7 +387,7 @@ window.openPrivateConversation=async member=>{
  }catch(e){alert("Impossible d'ouvrir la conversation : "+e.message);}
 };
 window.sendPrivateMessage=async()=>{
- if(!currentUser||!currentProfile||currentProfile.status!=="active"){alert("Votre compte doit être actif.");return;}
+ if(!canParticipate()){alert("Votre compte doit être actif.");return;}
  if(!activeConversationId||!activeRecipient){alert("Choisissez d'abord un membre dans la liste.");return;}
  const input=document.getElementById("privateMessageInput"),message=input.value.trim();if(!message)return;
  if(message.length>2000){alert("Le message ne doit pas dépasser 2 000 caractères.");return;}
@@ -410,26 +411,29 @@ onAuthStateChanged(auth,async user=>{
    const [profileSnap,adminSnap]=await Promise.all([getDoc(doc(db,"members",user.uid)),getDoc(doc(db,"admins",user.uid))]);
    if(profileSnap.exists())currentProfile=profileSnap.data();
    isAdmin=adminSnap.exists()&&adminSnap.data().role==="admin";
+   // L'administrateur peut ne pas avoir de document dans members.
+   if(isAdmin&&!currentProfile){
+    currentProfile={fullName:user.displayName||"Administration ISTG-NGIDI",email:user.email||"",role:"admin",status:"active",photoURL:"",promotion:"",department:"Administration"};
+   }
   }catch(e){console.error(e);}
  }
  adminNav.classList.toggle("hidden",!isAdmin);
  const connected=!!user;
  document.getElementById("userStatus").textContent=connected?"Connecté : "+(currentProfile?.fullName||user.email):"Connectez-vous pour participer.";
  document.getElementById("accountStatus").textContent=connected?"Vous êtes connecté à la communauté.":"Vous n'êtes pas connecté.";
- document.getElementById("photoSection").classList.toggle("hidden",!connected||!currentProfile);
+ document.getElementById("photoSection").classList.toggle("hidden",!connected||!currentProfile||isAdmin);
  if(connected&&currentProfile){
   const roleNames={student:"Étudiant",teacher_pending:"Enseignant (en attente)",teacher:"Enseignant",teacher_rejected:"Enseignant (demande refusée)"};
   const info=document.getElementById("profileInfo");info.innerHTML="";
   [["Nom",currentProfile.fullName],["E-mail",currentProfile.email],["Statut",roleNames[currentProfile.role]||currentProfile.role],["Promotion",currentProfile.promotion||"Non applicable"],["Filière / Département",currentProfile.department||"Non renseigné"],["État du compte",currentProfile.status||"Non défini"]].forEach(([k,v])=>{
    const p=document.createElement("p"),b=document.createElement("strong");b.textContent=k+" : ";p.append(b,document.createTextNode(v||"Non renseigné"));info.appendChild(p);
   });
-  
-document.getElementById("profilePhoto").src=currentProfile.photoURL||"";
+  document.getElementById("profilePhoto").src=currentProfile.photoURL||"";
  }else{
   document.getElementById("profileInfo").textContent="Connectez-vous pour consulter votre profil.";
   document.getElementById("profilePhoto").src="";
  }
- if(connected&&currentProfile&&currentProfile.status==="active")loadPrivateData();
+ if(connected&&canParticipate())loadPrivateData();
  else{
   document.getElementById("privateAccessStatus").textContent="Connectez-vous avec un compte actif pour utiliser la messagerie.";
   document.getElementById("contactList").textContent="Accès non disponible.";
@@ -461,7 +465,7 @@ document.getElementById("profilePhoto").src=currentProfile.photoURL||"";
 });
 window.sendMessage=async()=>{
  if(!currentUser){alert("Connectez-vous d'abord.");return;}
- if(!currentProfile||currentProfile.status!=="active"){alert("Votre compte doit être actif pour participer aux discussions.");return;}
+ if(!canParticipate()){alert("Votre compte doit être actif pour participer aux discussions.");return;}
  const input=document.getElementById("messageInput"),message=input.value.trim();if(!message)return;
  if(message.length>2000){alert("Le message ne doit pas dépasser 2 000 caractères.");return;}
  try{
