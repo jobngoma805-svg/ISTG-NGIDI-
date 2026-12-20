@@ -95,6 +95,60 @@ footer{text-align:center;padding:22px 12px;color:#607078;font-size:13px}
 .voicePlayer{display:block;width:min(100%,320px);margin:8px 0}
 .voiceLabel{font-size:13px;color:#536273;margin:6px 0}
 @keyframes voicePulse{50%{opacity:.65}}
+ 
+/* ===== Interface de discussion type WhatsApp pour les deux chats ===== */
+.wa-chat-page,.wa-private-page{padding:0!important;overflow:hidden;background:#0b141a!important;border:1px solid #26343b!important}
+.wa-chat-shell{background:#0b141a;color:#e9edef;display:flex;flex-direction:column;min-height:72vh;height:calc(100dvh - 185px);max-height:850px;overflow:hidden}
+.wa-chat-topbar{height:68px;min-height:68px;background:#202c33;display:flex;align-items:center;gap:12px;padding:9px 15px;border-bottom:1px solid #26343b}
+.wa-group-avatar,.wa-private-avatar{width:44px;height:44px;min-width:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#075e54;color:white;font-size:13px;font-weight:bold}
+.wa-private-avatar{background:#35464f;font-size:18px}
+.wa-chat-heading{min-width:0;display:flex;flex-direction:column;gap:4px;flex:1}
+.wa-chat-heading strong{font-size:16px;color:#f1f4f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa-chat-heading span{font-size:12px;color:#aebac1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa-top-dots{font-size:25px;color:#d1d7db;padding:0 8px}
+.wa-chat-wallpaper{flex:1;min-height:220px;overflow:hidden;background-color:#0b141a;background-image:radial-gradient(#17242c 0.7px,transparent .7px);background-size:12px 12px;padding:10px}
+#chatMessages.wa-message-list,#privateMessages.wa-message-list{height:100%;min-height:220px;max-height:none;overflow-y:auto;background:transparent;background-image:none;border:0;border-radius:0;padding:6px 2px 12px;display:flex;flex-direction:column;gap:5px;scroll-behavior:smooth}
+.wa-message{position:relative;display:flex;gap:7px;align-items:flex-end;width:fit-content;max-width:min(82%,520px);padding:7px 9px 6px;background:#202c33;color:#e9edef;border:0;border-radius:9px 9px 9px 2px;margin:3px 0;box-shadow:0 1px 1px #0003;overflow-wrap:anywhere}
+.wa-message.wa-mine{align-self:flex-end;background:#005c4b;border-radius:9px 9px 2px 9px}
+.wa-message.wa-theirs{align-self:flex-start}
+.wa-message .msgPhoto{width:29px;height:29px;min-width:29px;border-radius:50%;align-self:flex-start}
+.wa-message .msgContent{min-width:0;flex:1}
+.wa-message .msgContent strong{display:block;color:#8ed6c5;font-size:12px;margin-bottom:3px}
+.wa-message.wa-mine .msgContent strong{color:#b9eadf}
+.wa-message .msgContent p{font-size:14px;line-height:1.4;margin:2px 0 5px;white-space:pre-wrap}
+.wa-message .small,.wa-message .privateTime{display:block;color:#aebac1;text-align:right;font-size:10px;margin-top:3px}
+.wa-message .voiceLabel{color:#c7d7d5;font-size:11px;margin:3px 0}
+.wa-message .voicePlayer{display:block;width:min(250px,58vw);height:38px;margin:4px 0 2px;filter:invert(.88) hue-rotate(155deg)}
+.wa-composer{display:flex;align-items:flex-end;gap:7px;background:#0b141a;padding:9px 10px 11px}
+.wa-input-wrap{display:flex;align-items:flex-end;gap:8px;flex:1;min-width:0;background:#202c33;border-radius:25px;padding:5px 12px}
+.wa-smile{font-size:23px;color:#aebac1;line-height:35px}
+.wa-input-wrap textarea{background:transparent!important;color:#e9edef!important;border:0!important;outline:0!important;box-shadow:none!important;resize:none;min-height:36px!important;max-height:110px;width:100%;margin:0!important;padding:8px 2px!important;font-size:15px}
+.wa-input-wrap textarea::placeholder{color:#aebac1}
+.wa-composer button{width:46px;height:46px;min-width:46px;border-radius:50%;padding:0;margin:0;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:none}
+.wa-mic-button{background:#00a884!important;color:white!important}
+.wa-mic-button.recording{background:#d93025!important;animation:voicePulse 1.1s infinite}
+.wa-send-button{background:#202c33!important;color:#dce5e7!important}
+.wa-feedback{min-height:18px;padding:0 15px 7px;background:#0b141a;color:#aebac1!important}
+.wa-private-tools{background:#111b21;color:#dce3e7;padding:10px 13px;border-bottom:1px solid #26343b}
+.wa-private-tools .status,.wa-private-tools .small{color:#aebac1}
+.wa-notify-button{font-size:12px;padding:8px 12px;margin:3px 0;background:#075e54}
+.wa-directory{margin:8px 0;background:#202c33;border-radius:9px;padding:9px 11px}
+.wa-directory summary{cursor:pointer;color:#e9edef;font-size:13px;font-weight:bold}
+.wa-directory input{background:#0b141a;color:#e9edef;border-color:#35464f}
+.wa-directory .conversationButton{background:#26343b;color:#e9edef;border-color:#35464f}
+.wa-directory .conversationButton:hover{background:#075e54;color:white}
+.wa-private-shell{height:65vh;min-height:440px}
+@media(max-width:600px){
+ .wa-chat-page,.wa-private-page{border-radius:0!important;margin-left:-3px;margin-right:-3px}
+ .wa-chat-shell{height:calc(100dvh - 150px);min-height:520px;max-height:none}
+ .wa-private-shell{height:68vh;min-height:430px}
+ .wa-chat-topbar{height:60px;min-height:60px;padding:8px 11px}
+ .wa-chat-wallpaper{padding:7px}
+ .wa-message{max-width:88%;padding:7px 8px}
+ .wa-message .voicePlayer{width:min(220px,60vw)}
+ .wa-private-tools{padding:8px}
+}
+ 
 </style>
 </head>
 <body>
@@ -162,27 +216,46 @@ footer{text-align:center;padding:22px 12px;color:#607078;font-size:13px}
 <button onclick="uploadPhoto()">Enregistrer ma photo</button><p id="photoStatus"></p>
 </div>
 </section>
-<section id="chat" class="card hidden">
-<h2>Discussion générale</h2><p id="userStatus">Connectez-vous pour participer.</p>
-<div id="chatMessages"></div>
-<textarea id="messageInput" maxlength="2000" placeholder="Écrivez votre message..."></textarea>
-<div class="voiceControls"><button type="button" id="generalVoiceButton" onclick="toggleVoiceRecording('general')">🎙️ Enregistrer un vocal</button><span id="generalVoiceStatus" class="small" aria-live="polite"></span></div>
-<button onclick="sendMessage()">Envoyer le message</button>
+<section id="chat" class="card hidden wa-chat-page">
+<div class="wa-chat-shell">
+  <div class="wa-chat-topbar">
+    <div class="wa-group-avatar">ISTG</div>
+    <div class="wa-chat-heading"><strong>Discussion générale</strong><span id="userStatus">Connectez-vous pour participer.</span></div>
+    <span class="wa-top-dots" aria-hidden="true">⋮</span>
+  </div>
+  <div class="wa-chat-wallpaper">
+    <div id="chatMessages" class="wa-message-list"></div>
+  </div>
+  <div class="wa-composer">
+    <div class="wa-input-wrap"><span class="wa-smile" aria-hidden="true">☺</span><textarea id="messageInput" maxlength="2000" rows="1" placeholder="Message"></textarea></div>
+    <button type="button" class="wa-mic-button" id="generalVoiceButton" onclick="toggleVoiceRecording('general')" aria-label="Enregistrer un vocal">🎙</button>
+    <button type="button" class="wa-send-button" onclick="sendMessage()" aria-label="Envoyer le message">➤</button>
+  </div>
+  <div id="generalVoiceStatus" class="wa-feedback small" aria-live="polite"></div>
+</div>
 </section>
-<section id="private" class="card hidden">
-<h2>Messagerie privée</h2>
-<p>Échangez directement avec les étudiants et les enseignants de l'Institut.</p>
-<p id="privateAccessStatus" class="status">Connectez-vous avec un compte actif pour utiliser cette messagerie.</p>
-<button onclick="enableNotifications()">Activer les notifications du téléphone</button><p id="notificationStatus" class="small"></p>
-<hr><h3>Rechercher un membre</h3>
-<input id="contactSearch" placeholder="Rechercher par nom ou filière..." oninput="filterContacts()">
-<div id="contactList">Connectez-vous pour voir les membres.</div>
-<hr><h3>Mes conversations</h3><div id="conversationList">Aucune conversation chargée.</div>
-<hr><h3 id="privateChatTitle">Sélectionnez un membre</h3>
-<div id="privateMessages"></div>
-<textarea id="privateMessageInput" maxlength="2000" placeholder="Écrivez votre message privé..."></textarea>
-<div class="voiceControls"><button type="button" id="privateVoiceButton" onclick="toggleVoiceRecording('private')">🎙️ Enregistrer un vocal privé</button><span id="privateVoiceStatus" class="small" aria-live="polite"></span></div>
-<button onclick="sendPrivateMessage()">Envoyer le message privé</button><p id="privateStatus" class="small"></p>
+<section id="private" class="card hidden wa-private-page">
+<div class="wa-private-tools">
+  <p id="privateAccessStatus" class="status">Connectez-vous avec un compte actif pour utiliser cette messagerie.</p>
+  <button class="wa-notify-button" onclick="enableNotifications()">Activer les notifications</button>
+  <p id="notificationStatus" class="small"></p>
+  <details class="wa-directory"><summary>Rechercher un membre</summary><input id="contactSearch" placeholder="Nom ou filière..." oninput="filterContacts()"><div id="contactList">Connectez-vous pour voir les membres.</div></details>
+  <details class="wa-directory"><summary>Mes conversations</summary><div id="conversationList">Aucune conversation chargée.</div></details>
+</div>
+<div class="wa-chat-shell wa-private-shell">
+  <div class="wa-chat-topbar">
+    <div class="wa-private-avatar" id="privateHeaderAvatar">?</div>
+    <div class="wa-chat-heading"><strong id="privateChatTitle">Sélectionnez un membre</strong><span id="privateStatus">Vos messages privés</span></div>
+    <span class="wa-top-dots" aria-hidden="true">⋮</span>
+  </div>
+  <div class="wa-chat-wallpaper"><div id="privateMessages" class="wa-message-list"></div></div>
+  <div class="wa-composer">
+    <div class="wa-input-wrap"><span class="wa-smile" aria-hidden="true">☺</span><textarea id="privateMessageInput" maxlength="2000" rows="1" placeholder="Message privé"></textarea></div>
+    <button type="button" class="wa-mic-button" id="privateVoiceButton" onclick="toggleVoiceRecording('private')" aria-label="Enregistrer un vocal privé">🎙</button>
+    <button type="button" class="wa-send-button" onclick="sendPrivateMessage()" aria-label="Envoyer le message privé">➤</button>
+  </div>
+  <div id="privateVoiceStatus" class="wa-feedback small" aria-live="polite"></div>
+</div>
 </section>
 <section id="announcements" class="card hidden">
 <h2>Annonces de l'Institut</h2><p>Bienvenue sur l'espace des annonces officielles de l'ISTG-NGIDI.</p>
@@ -202,7 +275,7 @@ footer{text-align:center;padding:22px 12px;color:#607078;font-size:13px}
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import {getFirestore,collection,addDoc,query,orderBy,onSnapshot,serverTimestamp,doc,setDoc,getDoc,updateDoc,getDocs,where} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
-
+ 
 const firebaseConfig={
  apiKey:"AIzaSyAtOYr3JcwySFxFIhxd5LCzCvHHjTkX8Ic",
  authDomain:"istg-ngidi.firebaseapp.com",
@@ -327,7 +400,7 @@ window.changeRole=()=>{
  document.getElementById("teacherFields").classList.toggle("hidden",r!=="teacher");
 };
 window.changeDepartment=()=>{
- document.getElementById("otherField").classList.toggle("hidden",document.getElementById("studentDepartment").value!=="Autres");
+document.getElementById("otherField").classList.toggle("hidden",document.getElementById("studentDepartment").value!=="Autres");
 };
 window.register=async()=>{
  const name=document.getElementById("name").value.trim(),email=document.getElementById("email").value.trim(),password=document.getElementById("password").value,role=document.getElementById("role").value;
@@ -432,7 +505,6 @@ function renderContacts(list){
   const button=document.createElement("button");button.textContent="Envoyer un message";button.onclick=()=>openPrivateConversation(member);box.appendChild(button);area.appendChild(box);
  });
 }
-
 window.filterContacts=()=>{
  const search=document.getElementById("contactSearch").value.trim().toLowerCase();
  renderContacts(privateContacts.filter(m=>(m.fullName||"").toLowerCase().includes(search)||(m.department||"").toLowerCase().includes(search)||(m.promotion||"").toLowerCase().includes(search)));
@@ -491,15 +563,16 @@ window.openPrivateConversation=async member=>{
   if(!conversationSnap.exists())await setDoc(conversationRef,{participants,lastMessage:"",lastSenderId:"",updatedAt:serverTimestamp()});
   activeConversationId=conversationId;activeRecipient=member;
   document.getElementById("privateChatTitle").textContent="Conversation avec "+(member.fullName||"ce membre");
+  const privateAvatar=document.getElementById("privateHeaderAvatar");privateAvatar.textContent=(member.fullName||"M").trim().charAt(0).toUpperCase();privateAvatar.style.backgroundImage=member.photoURL?`url("${member.photoURL}")`:"none";privateAvatar.style.backgroundSize="cover";privateAvatar.style.backgroundPosition="center";
   document.getElementById("privateStatus").textContent="Conversation ouverte avec "+(member.fullName||"ce membre")+".";
   if(privateMessagesUnsubscribe){privateMessagesUnsubscribe();privateMessagesUnsubscribe=null;}
   const messagesQuery=query(collection(db,"conversations",conversationId,"privateMessages"),orderBy("createdAt"));
   privateMessagesUnsubscribe=onSnapshot(messagesQuery,snapshot=>{
    const area=document.getElementById("privateMessages");area.innerHTML="";
    snapshot.forEach(item=>{
-    const data=item.data(),mine=data.senderId===currentUser.uid,div=document.createElement("div");div.className="msg "+(mine?"privateMine":"privateOther");
+    const data=item.data(),mine=data.senderId===currentUser.uid,div=document.createElement("div");div.className="wa-message "+(mine?"wa-mine":"wa-theirs");
     const content=document.createElement("div");content.className="msgContent";
-    addText(content,"strong",mine?"Vous":data.senderName||"Membre");
+    if(!mine)addText(content,"strong",data.senderName||"Membre");
     if(data.type==="audio"&&data.audioURL){addText(content,"div","🎤 Message vocal · "+(data.audioDuration||0)+" s","voiceLabel");const player=document.createElement("audio");player.controls=true;player.preload="metadata";player.src=data.audioURL;player.className="voicePlayer";content.appendChild(player);}
     else addText(content,"p",data.text||"");
     const time=data.createdAt?.toDate?.();if(time)addText(content,"div",time.toLocaleString("fr-FR"),"privateTime");
@@ -519,7 +592,7 @@ window.sendPrivateMessage=async()=>{
   const conversationId=activeConversationId;
   await addDoc(collection(db,"conversations",conversationId,"privateMessages"),{senderId:currentUser.uid,senderName:currentProfile.fullName||currentUser.email,text:message,createdAt:serverTimestamp()});
   await updateDoc(doc(db,"conversations",conversationId),{lastMessage:message,lastSenderId:currentUser.uid,updatedAt:serverTimestamp()});
-input.value="";document.getElementById("privateStatus").textContent="Message envoyé.";
+  input.value="";document.getElementById("privateStatus").textContent="Message envoyé.";
  }catch(e){alert("Envoi impossible : "+e.message);}
 };
 onAuthStateChanged(auth,async user=>{
@@ -554,7 +627,7 @@ onAuthStateChanged(auth,async user=>{
   [["Nom",currentProfile.fullName||user.displayName||"Administrateur ISTG-NGIDI"],["E-mail",currentProfile.email||user.email],["Statut",displayedRole],["Promotion",currentProfile.promotion||"Non applicable"],["Filière / Département",currentProfile.department||currentProfile.filiere||(isAdmin?"Administration":"Non renseigné")],["État du compte",displayedStatus]].forEach(([k,v])=>{
    const p=document.createElement("p"),b=document.createElement("strong");b.textContent=k+" : ";p.append(b,document.createTextNode(v||"Non renseigné"));info.appendChild(p);
   });
-  document.getElementById("profilePhoto").src=currentProfile.photoURL||"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='100%25' height='100%25' rx='60' fill='%23e8f0fb'/%3E%3Ctext x='50%25' y='57%25' text-anchor='middle' font-size='42' fill='%23123d75'%3E%3F%3C/text%3E%3C/svg%3E";
+document.getElementById("profilePhoto").src=currentProfile.photoURL||"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='100%25' height='100%25' rx='60' fill='%23e8f0fb'/%3E%3Ctext x='50%25' y='57%25' text-anchor='middle' font-size='42' fill='%23123d75'%3E%3F%3C/text%3E%3C/svg%3E";
  }else{
   document.getElementById("profileInfo").textContent="Connectez-vous pour consulter votre profil.";
   document.getElementById("profilePhoto").src="";
@@ -579,10 +652,10 @@ onAuthStateChanged(auth,async user=>{
   });
   firstGeneralSnapshot=false;area.innerHTML="";
   snapshot.forEach(item=>{
-   const data=item.data(),div=document.createElement("div");div.className="msg";
+   const data=item.data(),mine=!!currentUser&&data.senderId===currentUser.uid,div=document.createElement("div");div.className="wa-message "+(mine?"wa-mine":"wa-theirs");
    const img=document.createElement("img");img.className="msgPhoto";img.alt="Photo du membre";img.src=data.senderPhoto||"";
    const content=document.createElement("div");content.className="msgContent";
-   addText(content,"strong",data.senderName||"Membre");
+   if(!mine)addText(content,"strong",data.senderName||"Membre");
    if(data.type==="audio"&&data.audioURL){addText(content,"div","🎤 Message vocal · "+(data.audioDuration||0)+" s","voiceLabel");const player=document.createElement("audio");player.controls=true;player.preload="metadata";player.src=data.audioURL;player.className="voicePlayer";content.appendChild(player);}
    else addText(content,"p",data.message||"");
    const time=data.createdAt?.toDate?.();if(time)addText(content,"div",time.toLocaleString("fr-FR"),"small");
