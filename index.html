@@ -1,14 +1,17 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ISTG-NGIDI | Communauté</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#17243b}
 header{background:#123d75;color:white;padding:22px 16px;text-align:center}
-header h1{margin:0;font-size:25px}header p{margin:8px 0 0}
+header h1{margin:0;font-size:25px}
+header p{margin:8px 0 0}
 nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;background:white;padding:12px}
 button{border:0;border-radius:8px;padding:12px 16px;background:#1769c2;color:white;font-weight:bold;cursor:pointer;margin:3px}
 button:disabled{opacity:.55;cursor:not-allowed}
@@ -17,22 +20,32 @@ main{max-width:850px;margin:20px auto;padding:12px}
 .card{background:white;padding:20px;border-radius:14px;margin-bottom:16px;box-shadow:0 3px 12px #0000000d}
 h2{color:#123d75}
 input,select,textarea{width:100%;padding:13px;margin:7px 0 14px;border:1px solid #ccd5e1;border-radius:8px;font-size:16px}
-textarea{min-height:80px}.hidden{display:none}
+textarea{min-height:80px}
+.hidden{display:none}
 #chatMessages{height:300px;overflow-y:auto;background:#f5f7fa;padding:10px;border-radius:8px}
 .msg{background:white;border-radius:8px;padding:10px;margin:8px 0;overflow-wrap:anywhere;display:flex;gap:10px;align-items:flex-start}
 .msgPhoto{width:38px;height:38px;min-width:38px;border-radius:50%;object-fit:cover;background:#e2e8f0}
-.msgContent{flex:1;min-width:0}.small{font-size:12px;color:#64748b}
+.msgContent{flex:1;min-width:0}
+.small{font-size:12px;color:#64748b}
 footer{text-align:center;padding:20px;color:#667}
 .status{padding:12px;background:#e8f0fb;border-radius:8px}
 #profilePhoto{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #1769c2;background:#e2e8f0;display:block;margin:10px auto}
-.photoArea{text-align:center}#photoStatus{font-size:14px;margin:10px 0;color:#1769c2}
+.photoArea{text-align:center}
+#photoStatus{font-size:14px;margin:10px 0;color:#1769c2}
 .member{border:1px solid #dbe3ee;border-radius:10px;padding:12px;margin:10px 0;background:#fff}
 .memberTop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#e8f0fb;color:#123d75;font-size:12px}
-.good{background:#e4f7eb;color:#176b38}.bad{background:#fde8e8;color:#a12626}
+.good{background:#e4f7eb;color:#176b38}
+.bad{background:#fde8e8;color:#a12626}
 hr{border:0;border-top:1px solid #e2e8f0;margin:18px 0}
+#privateMessages{height:300px;overflow-y:auto;background:#f5f7fa;padding:10px;border-radius:8px}
+.privateMine{background:#dcecff;margin-left:35px}
+.privateOther{background:white;margin-right:35px}
+.privateTime{font-size:11px;color:#64748b;margin-top:5px}
+.conversationButton{display:block;width:100%;text-align:left;background:#e8f0fb;color:#123d75;margin:7px 0}
 </style>
 </head>
+
 <body>
 <header>
 <h1>ISTG-NGIDI</h1>
@@ -44,12 +57,14 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:18px 0}
 <button onclick="show('home')">Accueil</button>
 <button onclick="show('account')">Connexion / Inscription</button>
 <button onclick="show('chat')">Discussion</button>
+<button onclick="show('private')">Messages privés</button>
 <button onclick="show('announcements')">Annonces</button>
 <button onclick="show('profile')">Mon profil</button>
 <button id="adminNav" class="hidden" onclick="show('admin')">Administration</button>
 </nav>
 
 <main>
+
 <section id="home" class="card">
 <h2>Bienvenue dans notre communauté !</h2>
 <p>Un espace numérique pour réunir les étudiants, les enseignants et les membres de l'administration de l'ISTG-NGIDI.</p>
@@ -59,6 +74,7 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:18px 0}
 
 <section id="account" class="card hidden">
 <h2>Créer un compte</h2>
+
 <label>Nom complet</label>
 <input id="name" placeholder="Votre nom complet">
 
@@ -115,6 +131,7 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:18px 0}
 
 <hr>
 <h2>Déjà membre ?</h2>
+
 <label>Adresse e-mail</label>
 <input id="loginEmail" type="email" placeholder="Votre adresse e-mail">
 
@@ -153,6 +170,28 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:18px 0}
 <button onclick="sendMessage()">Envoyer le message</button>
 </section>
 
+<section id="private" class="card hidden">
+<h2>Messagerie privée</h2>
+<p>Échangez directement avec les étudiants et les enseignants de l'Institut.</p>
+<p id="privateAccessStatus" class="status">Connectez-vous avec un compte actif pour utiliser cette messagerie.</p>
+
+<hr>
+<h3>Rechercher un membre</h3>
+<input id="contactSearch" placeholder="Rechercher par nom ou filière..." oninput="filterContacts()">
+<div id="contactList">Connectez-vous pour voir les membres.</div>
+
+<hr>
+<h3>Mes conversations</h3>
+<div id="conversationList">Aucune conversation chargée.</div>
+
+<hr>
+<h3 id="privateChatTitle">Sélectionnez un membre</h3>
+<div id="privateMessages"></div>
+<textarea id="privateMessageInput" maxlength="2000" placeholder="Écrivez votre message privé..."></textarea>
+<button onclick="sendPrivateMessage()">Envoyer le message privé</button>
+<p id="privateStatus" class="small"></p>
+</section>
+
 <section id="announcements" class="card hidden">
 <h2>Annonces de l'Institut</h2>
 <p>Bienvenue sur l'espace des annonces officielles de l'ISTG-NGIDI.</p>
@@ -164,7 +203,6 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:18px 0}
 <p class="status">Espace réservé à l'administration de l'ISTG-NGIDI.</p>
 
 <div id="adminSummary" class="status">Chargement des statistiques...</div>
-
 <button onclick="loadAdminData()">Actualiser les listes</button>
 
 <hr>
@@ -177,11 +215,13 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:18px 0}
 
 <p id="adminStatus" class="small"></p>
 </section>
+
 </main>
 
 <footer>© 2026 ISTG-NGIDI – Communauté officielle</footer>
 
 <script type="module">
+
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 
 import {
@@ -204,7 +244,8 @@ doc,
 setDoc,
 getDoc,
 updateDoc,
-getDocs
+getDocs,
+where
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const firebaseConfig={
@@ -228,6 +269,12 @@ let currentProfile=null;
 let isAdmin=false;
 let selectedPhoto=null;
 
+let privateContacts=[];
+let activeConversationId=null;
+let activeRecipient=null;
+let privateMessagesUnsubscribe=null;
+let conversationsUnsubscribe=null;
+
 window.show=id=>{
  if(id==="admin"&&!isAdmin){
   alert("Accès réservé à l'administrateur.");
@@ -238,11 +285,11 @@ window.show=id=>{
  document.getElementById(id).classList.remove("hidden");
 
  if(id==="admin")loadAdminData();
+ if(id==="private"&&currentUser)loadPrivateData();
 };
 
 window.changeRole=()=>{
  const r=document.getElementById("role").value;
-
  document.getElementById("studentFields").classList.toggle("hidden",r!=="student");
  document.getElementById("teacherFields").classList.toggle("hidden",r!=="teacher");
 };
@@ -540,7 +587,6 @@ window.loadAdminData=async()=>{
  }catch(e){
   req.textContent="Impossible de charger les demandes.";
   all.textContent="Impossible de charger les membres.";
-
   document.getElementById("adminStatus").textContent="Erreur : "+e.message;
  }
 };
@@ -572,7 +618,6 @@ window.changeTeacherStatus=async(uid,decision)=>{
   }
 
   alert(decision==="accepted"?"Enseignant accepté.":"Demande refusée.");
-
   await loadAdminData();
 
  }catch(e){
@@ -580,10 +625,320 @@ window.changeTeacherStatus=async(uid,decision)=>{
  }
 };
 
+// =====================================
+// MESSAGERIE PRIVÉE
+// =====================================
+
+function renderContacts(list){
+ const area=document.getElementById("contactList");
+ area.innerHTML="";
+
+ if(!list.length){
+  addText(area,"p","Aucun membre trouvé.");
+  return;
+ }
+
+ list.forEach(member=>{
+  const box=document.createElement("div");
+  box.className="member";
+
+  addText(box,"strong",member.fullName||"Membre");
+
+  const roleName=member.role==="teacher"?"Enseignant":"Étudiant";
+
+  addText(
+   box,
+   "p",
+   `${roleName} • ${member.department||"Filière non renseignée"} • ${member.promotion||"Sans promotion"}`,
+   "small"
+  );
+
+  const button=document.createElement("button");
+  button.textContent="Envoyer un message";
+  button.onclick=()=>openPrivateConversation(member);
+
+  box.appendChild(button);
+  area.appendChild(box);
+ });
+}
+
+window.filterContacts=()=>{
+ const search=document.getElementById("contactSearch").value.trim().toLowerCase();
+
+ const filtered=privateContacts.filter(member=>{
+  const name=(member.fullName||"").toLowerCase();
+  const department=(member.department||"").toLowerCase();
+  const promotion=(member.promotion||"").toLowerCase();
+
+  return name.includes(search)||
+         department.includes(search)||
+         promotion.includes(search);
+ });
+
+ renderContacts(filtered);
+};
+
+window.loadPrivateData=async()=>{
+ const status=document.getElementById("privateAccessStatus");
+
+ if(!currentUser||!currentProfile||currentProfile.status!=="active"){
+  status.textContent="Votre compte doit être actif pour utiliser la messagerie privée.";
+  document.getElementById("contactList").textContent="Accès non disponible.";
+  return;
+ }
+
+ status.textContent="Messagerie privée activée.";
+
+ try{
+  const membersSnap=await getDocs(collection(db,"members"));
+
+  privateContacts=membersSnap.docs
+   .filter(d=>d.id!==currentUser.uid)
+   .map(d=>({id:d.id,...d.data()}))
+   .filter(m=>m.status==="active");
+
+  filterContacts();
+
+  if(conversationsUnsubscribe){
+   conversationsUnsubscribe();
+  }
+
+  const conversationsQuery=query(
+   collection(db,"conversations"),
+   where("participants","array-contains",currentUser.uid)
+  );
+
+  conversationsUnsubscribe=onSnapshot(
+   conversationsQuery,
+   snapshot=>{
+    const area=document.getElementById("conversationList");
+    area.innerHTML="";
+
+    const conversations=snapshot.docs.map(d=>({
+     id:d.id,
+     ...d.data()
+    }));
+
+    conversations.sort((a,b)=>{
+     const dateA=a.updatedAt?.toMillis?.()||0;
+     const dateB=b.updatedAt?.toMillis?.()||0;
+     return dateB-dateA;
+    });
+
+    if(!conversations.length){
+     addText(area,"p","Vous n'avez pas encore de conversation.");
+     return;
+    }
+
+    conversations.forEach(conversation=>{
+     const otherId=conversation.participants.find(
+      id=>id!==currentUser.uid
+     );
+
+     const member=privateContacts.find(m=>m.id===otherId);
+
+     const button=document.createElement("button");
+     button.className="conversationButton";
+
+     const name=member?.fullName||"Membre";
+     const last=conversation.lastMessage||"Nouvelle conversation";
+
+     button.textContent=name+" — "+last;
+     button.onclick=()=>{
+      if(member)openPrivateConversation(member);
+     };
+
+     area.appendChild(button);
+    });
+   },
+   error=>{
+    document.getElementById("privateStatus").textContent=
+     "Erreur de chargement des conversations : "+error.message;
+   }
+  );
+
+ }catch(e){
+  status.textContent="Erreur : "+e.message;
+ }
+};
+
+window.openPrivateConversation=async member=>{
+ if(!currentUser||!currentProfile||currentProfile.status!=="active"){
+  alert("Votre compte doit être actif pour envoyer des messages.");
+  return;
+ }
+
+ if(member.id===currentUser.uid)return;
+
+ try{
+  const participants=[currentUser.uid,member.id].sort();
+  const conversationId=participants.join("_");
+
+  const conversationRef=doc(db,"conversations",conversationId);
+  const conversationSnap=await getDoc(conversationRef);
+
+  if(!conversationSnap.exists()){
+   await setDoc(conversationRef,{
+    participants:participants,
+    createdAt:serverTimestamp(),
+    updatedAt:serverTimestamp(),
+    lastMessage:"",
+    lastSenderId:""
+   });
+  }
+
+  activeConversationId=conversationId;
+  activeRecipient=member;
+
+  document.getElementById("privateChatTitle").textContent=
+   "Conversation avec "+(member.fullName||"Membre");
+
+  document.getElementById("privateMessages").innerHTML="";
+
+  if(privateMessagesUnsubscribe){
+   privateMessagesUnsubscribe();
+   privateMessagesUnsubscribe=null;
+  }
+
+  const messagesQuery=query(
+   collection(
+    db,
+    "conversations",
+    conversationId,
+    "privateMessages"
+   ),
+   orderBy("createdAt")
+  );
+
+  privateMessagesUnsubscribe=onSnapshot(
+   messagesQuery,
+   snapshot=>{
+    const area=document.getElementById("privateMessages");
+    area.innerHTML="";
+
+    snapshot.forEach(item=>{
+     const data=item.data();
+
+     const box=document.createElement("div");
+     box.className="msg "+(
+      data.senderId===currentUser.uid
+       ?"privateMine"
+       :"privateOther"
+     );
+
+     const content=document.createElement("div");
+     content.className="msgContent";
+
+     addText(
+      content,
+      "strong",
+      data.senderId===currentUser.uid
+       ?"Vous"
+       :(member.fullName||"Membre")
+     );
+
+     addText(content,"p",data.text||"");
+
+     box.appendChild(content);
+     area.appendChild(box);
+    });
+
+    area.scrollTop=area.scrollHeight;
+   },
+   error=>{
+    document.getElementById("privateStatus").textContent=
+     "Erreur de lecture des messages : "+error.message;
+   }
+  );
+
+  document.getElementById("privateStatus").textContent=
+   "Conversation ouverte avec "+(member.fullName||"ce membre")+".";
+  document.getElementById("privateMessageInput").focus();
+
+ }catch(e){
+  alert("Impossible d'ouvrir la conversation : "+e.message);
+ }
+};
+
+window.sendPrivateMessage=async()=>{
+ if(!currentUser||!currentProfile||currentProfile.status!=="active"){
+  alert("Votre compte doit être actif.");
+  return;
+ }
+
+ if(!activeConversationId||!activeRecipient){
+  alert("Choisissez d'abord un membre dans la liste.");
+  return;
+ }
+
+ const input=document.getElementById("privateMessageInput");
+ const message=input.value.trim();
+
+ if(!message)return;
+
+ if(message.length>2000){
+  alert("Le message ne doit pas dépasser 2 000 caractères.");
+  return;
+ }
+
+ try{
+  const conversationRef=doc(
+   db,
+   "conversations",
+   activeConversationId
+  );
+
+  await addDoc(
+   collection(
+    db,
+    "conversations",
+    activeConversationId,
+    "privateMessages"
+   ),
+   {
+    senderId:currentUser.uid,
+    senderName:currentProfile.fullName||currentUser.email,
+    text:message,
+    createdAt:serverTimestamp()
+   }
+  );
+
+  await updateDoc(conversationRef,{
+   lastMessage:message,
+   lastSenderId:currentUser.uid,
+   updatedAt:serverTimestamp()
+  });
+
+  input.value="";
+  document.getElementById("privateStatus").textContent="Message envoyé.";
+
+ }catch(e){
+  alert("Envoi impossible : "+e.message);
+ }
+};
+
+// =====================================
+// CONNEXION ET CHARGEMENT DU PROFIL
+// =====================================
+
 onAuthStateChanged(auth,async user=>{
  currentUser=user;
  currentProfile=null;
  isAdmin=false;
+
+ if(privateMessagesUnsubscribe){
+  privateMessagesUnsubscribe();
+  privateMessagesUnsubscribe=null;
+ }
+
+ if(conversationsUnsubscribe){
+  conversationsUnsubscribe();
+  conversationsUnsubscribe=null;
+ }
+
+ activeConversationId=null;
+ activeRecipient=null;
+ privateContacts=[];
 
  const adminNav=document.getElementById("adminNav");
  adminNav.classList.add("hidden");
@@ -612,13 +967,13 @@ onAuthStateChanged(auth,async user=>{
 
  document.getElementById("userStatus").textContent=
   connected
-  ?"Connecté : "+(currentProfile?.fullName||user.email)
-  :"Connectez-vous pour participer.";
+   ?"Connecté : "+(currentProfile?.fullName||user.email)
+   :"Connectez-vous pour participer.";
 
  document.getElementById("accountStatus").textContent=
   connected
-  ?"Vous êtes connecté à la communauté."
-  :"Vous n'êtes pas connecté.";
+   ?"Vous êtes connecté à la communauté."
+   :"Vous n'êtes pas connecté.";
 
  document.getElementById("photoSection").classList.toggle(
   "hidden",
@@ -649,7 +1004,6 @@ onAuthStateChanged(auth,async user=>{
    const b=document.createElement("strong");
 
    b.textContent=k+" : ";
-
    p.append(b,document.createTextNode(v||"Non renseigné"));
    info.appendChild(p);
   });
@@ -662,7 +1016,21 @@ onAuthStateChanged(auth,async user=>{
 
   document.getElementById("profilePhoto").src="";
  }
+
+ if(connected&&currentProfile&&currentProfile.status==="active"){
+  loadPrivateData();
+ }else{
+  document.getElementById("privateAccessStatus").textContent=
+   "Connectez-vous avec un compte actif pour utiliser la messagerie.";
+  document.getElementById("contactList").textContent="Accès non disponible.";
+  document.getElementById("conversationList").textContent="Aucune conversation chargée.";
+  document.getElementById("privateMessages").innerHTML="";
+ }
 });
+
+// =====================================
+// DISCUSSION GÉNÉRALE
+// =====================================
 
 const messagesQuery=query(
  collection(db,"messages"),
@@ -730,6 +1098,7 @@ window.sendMessage=async()=>{
   alert("Envoi impossible : "+e.message);
  }
 };
+
 </script>
 </body>
 </html>
