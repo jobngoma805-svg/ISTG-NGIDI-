@@ -1,3 +1,5 @@
+<!DOCTYPE html> jusqu’à </html>, puis collez-le dans le fichier index.html sur GitHub.
+Code HTML
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -86,6 +88,13 @@ footer{text-align:center;padding:22px 12px;color:#607078;font-size:13px}
  button{padding:11px 15px}
 }
  
+ 
+.voiceControls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.voiceControls button{background:#087b62;color:#fff}
+.voiceControls button.recording{background:#b42318;animation:voicePulse 1.2s infinite}
+.voicePlayer{display:block;width:min(100%,320px);margin:8px 0}
+.voiceLabel{font-size:13px;color:#536273;margin:6px 0}
+@keyframes voicePulse{50%{opacity:.65}}
 </style>
 </head>
 <body>
@@ -157,6 +166,7 @@ footer{text-align:center;padding:22px 12px;color:#607078;font-size:13px}
 <h2>Discussion générale</h2><p id="userStatus">Connectez-vous pour participer.</p>
 <div id="chatMessages"></div>
 <textarea id="messageInput" maxlength="2000" placeholder="Écrivez votre message..."></textarea>
+<div class="voiceControls"><button type="button" id="generalVoiceButton" onclick="toggleVoiceRecording('general')">🎙️ Enregistrer un vocal</button><span id="generalVoiceStatus" class="small" aria-live="polite"></span></div>
 <button onclick="sendMessage()">Envoyer le message</button>
 </section>
 <section id="private" class="card hidden">
@@ -171,6 +181,7 @@ footer{text-align:center;padding:22px 12px;color:#607078;font-size:13px}
 <hr><h3 id="privateChatTitle">Sélectionnez un membre</h3>
 <div id="privateMessages"></div>
 <textarea id="privateMessageInput" maxlength="2000" placeholder="Écrivez votre message privé..."></textarea>
+<div class="voiceControls"><button type="button" id="privateVoiceButton" onclick="toggleVoiceRecording('private')">🎙️ Enregistrer un vocal privé</button><span id="privateVoiceStatus" class="small" aria-live="polite"></span></div>
 <button onclick="sendPrivateMessage()">Envoyer le message privé</button><p id="privateStatus" class="small"></p>
 </section>
 <section id="announcements" class="card hidden">
@@ -191,6 +202,7 @@ footer{text-align:center;padding:22px 12px;color:#607078;font-size:13px}
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import {getFirestore,collection,addDoc,query,orderBy,onSnapshot,serverTimestamp,doc,setDoc,getDoc,updateDoc,getDocs,where} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
 const firebaseConfig={
  apiKey:"AIzaSyAtOYr3JcwySFxFIhxd5LCzCvHHjTkX8Ic",
  authDomain:"istg-ngidi.firebaseapp.com",
@@ -203,12 +215,78 @@ const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
 const CLOUDINARY_NAME="iru2yu2o";
+// Le preset photo existant reste inchangé. Créez un second preset UNSIGNED pour les vocaux.
 const UPLOAD_PRESET="istg_ngidi_photos";
+const AUDIO_UPLOAD_PRESET="istg_ngidi_audio";
 let currentUser=null,currentProfile=null,isAdmin=false,selectedPhoto=null;
 function canParticipate(){return !!currentUser && (isAdmin || currentProfile?.status === "active");}
 let privateContacts=[],activeConversationId=null,activeRecipient=null;
 let privateMessagesUnsubscribe=null,conversationsUnsubscribe=null,generalMessagesUnsubscribe=null;
 let conversationMessageListeners={},generalUnread=0,privateUnread=0,notificationTimer=null,firstGeneralSnapshot=true;
+let activeRecorder=null,recordedChunks=[],recordingTarget=null,recordingStartedAt=0;
+ 
+function voiceMimeType(){
+ const choices=['audio/webm;codecs=opus','audio/webm','audio/mp4'];
+ return choices.find(type=>window.MediaRecorder && MediaRecorder.isTypeSupported(type))||'';
+}
+window.toggleVoiceRecording=async(target)=>{
+ if(!canParticipate()){alert('Connectez-vous avec un compte actif pour envoyer un vocal.');return;}
+ if(target==='private'&&(!activeConversationId||!activeRecipient)){alert('Choisissez d’abord un membre dans la messagerie privée.');return;}
+ if(activeRecorder&&activeRecorder.state==='recording'){
+  if(recordingTarget!==target){alert('Terminez d’abord l’enregistrement vocal en cours.');return;}
+  activeRecorder.stop();return;
+ }
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){alert('Votre navigateur ne prend pas en charge l’enregistrement vocal. Essayez avec Chrome à jour et autorisez le microphone.');return;}
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  const mimeType=voiceMimeType();
+  activeRecorder=new MediaRecorder(stream,mimeType?{mimeType}:undefined);
+  recordedChunks=[];recordingTarget=target;recordingStartedAt=Date.now();
+  const button=document.getElementById(target+'VoiceButton');
+  const status=document.getElementById(target+'VoiceStatus');
+  button.textContent='⏹️ Arrêter et envoyer';button.classList.add('recording');
+  status.textContent='Enregistrement en cours… appuyez sur Arrêter et envoyer.';
+  activeRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data);};
+  activeRecorder.onerror=()=>{stream.getTracks().forEach(t=>t.stop());resetVoiceControls(target,'Erreur pendant l’enregistrement.');};
+  activeRecorder.onstop=async()=>{
+   stream.getTracks().forEach(t=>t.stop());
+   const duration=Math.max(1,Math.round((Date.now()-recordingStartedAt)/1000));
+   const blob=new Blob(recordedChunks,{type:activeRecorder.mimeType||'audio/webm'});
+   activeRecorder=null;recordedChunks=[];
+   resetVoiceControls(target,'Envoi du message vocal…');
+   if(blob.size>15*1024*1024){resetVoiceControls(target,'Le vocal dépasse 15 Mo.');alert('Le vocal dépasse la limite de 15 Mo.');return;}
+   try{await uploadVoiceMessage(blob,target,duration);resetVoiceControls(target,'Vocal envoyé avec succès.');}
+   catch(error){resetVoiceControls(target,'Échec de l’envoi : '+error.message);alert('Impossible d’envoyer le vocal : '+error.message);}
+  };
+  activeRecorder.start();
+ }catch(error){resetVoiceControls(target,'Microphone indisponible ou autorisation refusée.');alert('Impossible d’accéder au microphone. Autorisez le microphone dans votre navigateur puis réessayez.');}
+};
+function resetVoiceControls(target,message){
+ const button=document.getElementById(target+'VoiceButton'),status=document.getElementById(target+'VoiceStatus');
+ if(button){button.textContent=target==='private'?'🎙️ Enregistrer un vocal privé':'🎙️ Enregistrer un vocal';button.classList.remove('recording');}
+ if(status)status.textContent=message||'';
+ if(target==='private')document.getElementById('privateStatus').textContent=message||'';
+}
+async function uploadVoiceMessage(blob,target,duration){
+ const ext=blob.type.includes('mp4')?'m4a':'webm';
+ const fileName='vocal_'+currentUser.uid+'_'+Date.now()+'.'+ext;
+ const formData=new FormData();
+ formData.append('file',blob,fileName);
+ formData.append('upload_preset',AUDIO_UPLOAD_PRESET);
+ formData.append('folder','istg_ngidi/vocaux');
+ const response=await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_NAME}/video/upload`,{method:'POST',body:formData});
+ const result=await response.json();
+ if(!response.ok)throw new Error(result.error?.message||'Cloudinary a refusé le fichier audio.');
+ const audioURL=result.secure_url;
+ const common={senderId:currentUser.uid,senderName:currentProfile.fullName||currentUser.email,type:'audio',audioURL,audioPublicId:result.public_id||'',audioDuration:duration,createdAt:serverTimestamp()};
+ if(target==='general'){
+  await addDoc(collection(db,'messages'),{...common,senderPhoto:currentProfile.photoURL||'',message:'Message vocal',promotion:currentProfile.promotion||''});
+ }else{
+  const conversationId=activeConversationId;
+  await addDoc(collection(db,'conversations',conversationId,'privateMessages'),{...common,text:'Message vocal'});
+  await updateDoc(doc(db,'conversations',conversationId),{lastMessage:'🎤 Message vocal',lastSenderId:currentUser.uid,updatedAt:serverTimestamp()});
+ }
+}
  
 function addText(parent,tag,text,className=""){
  const el=document.createElement(tag);el.textContent=text;if(className)el.className=className;parent.appendChild(el);return el;
@@ -354,9 +432,9 @@ function renderContacts(list){
   const button=document.createElement("button");button.textContent="Envoyer un message";button.onclick=()=>openPrivateConversation(member);box.appendChild(button);area.appendChild(box);
  });
 }
+
 window.filterContacts=()=>{
  const search=document.getElementById("contactSearch").value.trim().toLowerCase();
-
  renderContacts(privateContacts.filter(m=>(m.fullName||"").toLowerCase().includes(search)||(m.department||"").toLowerCase().includes(search)||(m.promotion||"").toLowerCase().includes(search)));
 };
 function stopConversationListeners(){
@@ -421,7 +499,9 @@ window.openPrivateConversation=async member=>{
    snapshot.forEach(item=>{
     const data=item.data(),mine=data.senderId===currentUser.uid,div=document.createElement("div");div.className="msg "+(mine?"privateMine":"privateOther");
     const content=document.createElement("div");content.className="msgContent";
-    addText(content,"strong",mine?"Vous":data.senderName||"Membre");addText(content,"p",data.text||"");
+    addText(content,"strong",mine?"Vous":data.senderName||"Membre");
+    if(data.type==="audio"&&data.audioURL){addText(content,"div","🎤 Message vocal · "+(data.audioDuration||0)+" s","voiceLabel");const player=document.createElement("audio");player.controls=true;player.preload="metadata";player.src=data.audioURL;player.className="voicePlayer";content.appendChild(player);}
+    else addText(content,"p",data.text||"");
     const time=data.createdAt?.toDate?.();if(time)addText(content,"div",time.toLocaleString("fr-FR"),"privateTime");
     div.appendChild(content);area.appendChild(div);
    });
@@ -439,7 +519,7 @@ window.sendPrivateMessage=async()=>{
   const conversationId=activeConversationId;
   await addDoc(collection(db,"conversations",conversationId,"privateMessages"),{senderId:currentUser.uid,senderName:currentProfile.fullName||currentUser.email,text:message,createdAt:serverTimestamp()});
   await updateDoc(doc(db,"conversations",conversationId),{lastMessage:message,lastSenderId:currentUser.uid,updatedAt:serverTimestamp()});
-  input.value="";document.getElementById("privateStatus").textContent="Message envoyé.";
+input.value="";document.getElementById("privateStatus").textContent="Message envoyé.";
  }catch(e){alert("Envoi impossible : "+e.message);}
 };
 onAuthStateChanged(auth,async user=>{
@@ -502,7 +582,9 @@ onAuthStateChanged(auth,async user=>{
    const data=item.data(),div=document.createElement("div");div.className="msg";
    const img=document.createElement("img");img.className="msgPhoto";img.alt="Photo du membre";img.src=data.senderPhoto||"";
    const content=document.createElement("div");content.className="msgContent";
-   addText(content,"strong",data.senderName||"Membre");addText(content,"p",data.message||"");
+   addText(content,"strong",data.senderName||"Membre");
+   if(data.type==="audio"&&data.audioURL){addText(content,"div","🎤 Message vocal · "+(data.audioDuration||0)+" s","voiceLabel");const player=document.createElement("audio");player.controls=true;player.preload="metadata";player.src=data.audioURL;player.className="voicePlayer";content.appendChild(player);}
+   else addText(content,"p",data.message||"");
    const time=data.createdAt?.toDate?.();if(time)addText(content,"div",time.toLocaleString("fr-FR"),"small");
    div.append(img,content);area.appendChild(div);
   });
@@ -522,4 +604,3 @@ window.sendMessage=async()=>{
 </script>
 </body>
 </html>
-
