@@ -153,6 +153,15 @@ footer{text-align:center;padding:22px 12px;color:#607078;font-size:13px}
 .wa-file-info a{color:#b9eadf;font-weight:bold;text-decoration:none;overflow-wrap:anywhere}
 .wa-file-info small{color:#aebac1;font-size:10px}
  
+ 
+.announcement-form{background:#f7faff;border:1px solid #dbe6f5;border-radius:12px;padding:14px;margin:14px 0}
+.announcement-form input,.announcement-form textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd6e5;border-radius:8px;font:inherit}
+.announcement-form textarea{min-height:110px;resize:vertical}
+.announcement-item{background:#fff;border:1px solid #e1e7ef;border-radius:12px;padding:15px;margin:12px 0;box-shadow:0 2px 7px #00000008}
+.announcement-item h3{margin:0 0 8px;color:#123d75}
+.announcement-meta{font-size:12px;color:#68778c;margin-bottom:10px}
+.announcement-content{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.announcement-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 </style>
 </head>
 <body>
@@ -266,8 +275,18 @@ footer{text-align:center;padding:22px 12px;color:#607078;font-size:13px}
 </div>
 </section>
 <section id="announcements" class="card hidden">
-<h2>Annonces de l'Institut</h2><p>Bienvenue sur l'espace des annonces officielles de l'ISTG-NGIDI.</p>
-<p>Les informations importantes de l'administration seront publiées ici.</p>
+<h2>Annonces de l'Institut</h2>
+<p>Consultez ici les informations et communications de l'ISTG-NGIDI.</p>
+<div id="announcementComposer" class="announcement-form hidden">
+<h3>Publier une annonce</h3>
+<label for="announcementTitle">Titre de l'annonce</label>
+<input id="announcementTitle" maxlength="120" placeholder="Ex. : Communication importante">
+<label for="announcementBody">Contenu de l'annonce</label>
+<textarea id="announcementBody" maxlength="5000" placeholder="Écrivez votre annonce ici..."></textarea>
+<button type="button" onclick="publishAnnouncement()">Publier l'annonce</button>
+<p id="announcementStatus" class="small" aria-live="polite"></p>
+</div>
+<div id="announcementsList"><p>Chargement des annonces...</p></div>
 </section>
 <section id="admin" class="card hidden">
 <h2>Tableau de bord administrateur</h2><p class="status">Espace réservé à l'administration de l'ISTG-NGIDI.</p>
@@ -283,6 +302,7 @@ footer{text-align:center;padding:22px 12px;color:#607078;font-size:13px}
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import {getFirestore,collection,addDoc,query,orderBy,onSnapshot,serverTimestamp,doc,setDoc,getDoc,updateDoc,getDocs,where,deleteDoc,arrayUnion} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+import {getMessaging,getToken,isSupported,onMessage} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-messaging.js";
  
 const firebaseConfig={
  apiKey:"AIzaSyAtOYr3JcwySFxFIhxd5LCzCvHHjTkX8Ic",
@@ -301,8 +321,11 @@ const UPLOAD_PRESET="istg_ngidi_photos";
 const AUDIO_UPLOAD_PRESET="istg_ngidi_audio";
 const FILE_UPLOAD_PRESET="istg_ngidi_files"; // Preset Cloudinary UNSIGNED à créer pour les PDF et Word.
 let currentUser=null,currentProfile=null,isAdmin=false,selectedPhoto=null;
+let messagingInstance=null,foregroundMessageListenerReady=false;
+const VAPID_PUBLIC_KEY="BD_RjzG4dqdIoX_-QSg8bcNns0xQ7A_7auNAoTCcUmhO3Cd-X-QqXnjCmD_k-Zxxy4ngjx7Q76P-NL99QuJTDhs";
 function canParticipate(){return !!currentUser && (isAdmin || currentProfile?.status === "active");}
 let privateContacts=[],activeConversationId=null,activeRecipient=null;
+let announcementsUnsubscribe=null;
 let privateMessagesUnsubscribe=null,conversationsUnsubscribe=null,generalMessagesUnsubscribe=null;
 let conversationMessageListeners={},generalUnread=0,privateUnread=0,notificationTimer=null,firstGeneralSnapshot=true;
 let activeRecorder=null,recordedChunks=[],recordingTarget=null,recordingStartedAt=0;
@@ -431,17 +454,38 @@ function notifyUser(title,message){
  }
 }
 window.enableNotifications=async()=>{
- if(!("Notification" in window)){document.getElementById("notificationStatus").textContent="Ce navigateur ne prend pas en charge les notifications.";return;}
+ const status=document.getElementById("notificationStatus");
+ if(!currentUser||!canParticipate()){status.textContent="Connectez-vous avec un compte actif avant d’activer les notifications.";return;}
+ if(!window.isSecureContext||!("Notification" in window)||!("serviceWorker" in navigator)){status.textContent="Ce navigateur ne prend pas en charge les notifications Web sur ce site.";return;}
  try{
+  if(!(await isSupported())){status.textContent="La messagerie push Firebase n’est pas prise en charge par ce navigateur.";return;}
   const permission=await Notification.requestPermission();
-document.getElementById("notificationStatus").textContent=permission==="granted"?"Notifications du téléphone activées.":"Autorisation refusée. Les alertes resteront visibles sur le site.";
- }catch(e){document.getElementById("notificationStatus").textContent="Impossible d'activer les notifications.";}
+  if(permission!=="granted"){status.textContent="Autorisation refusée. Autorisez les notifications dans les paramètres du navigateur.";return;}
+  const registration=await navigator.serviceWorker.register("firebase-messaging-sw.js");
+  messagingInstance=getMessaging(app);
+  const token=await getToken(messagingInstance,{vapidKey:VAPID_PUBLIC_KEY,serviceWorkerRegistration:registration});
+  if(!token){status.textContent="Firebase n’a pas pu enregistrer cet appareil. Réessayez.";return;}
+  await setDoc(doc(db,"pushTokens",currentUser.uid,"tokens",token),{
+   token:token,userId:currentUser.uid,platform:navigator.userAgent,
+   createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+  },{merge:true});
+  if(!foregroundMessageListenerReady){
+   onMessage(messagingInstance,payload=>{
+    const title=payload.notification?.title||"ISTG-NGIDI";
+    const body=payload.notification?.body||"Vous avez une nouvelle notification.";
+    showToast(title,body);
+   });
+   foregroundMessageListenerReady=true;
+  }
+  status.textContent="Cet appareil est enregistré pour recevoir les notifications ISTG-NGIDI. L’envoi automatique sera activé à l’étape suivante.";
+ }catch(e){console.error("Activation notifications :",e);status.textContent="Échec de l’activation : "+(e.message||"vérifiez le navigateur et le service worker.");}
 };
 window.show=id=>{
  if(id==="admin"&&!isAdmin){alert("Accès réservé à l'administrateur.");return;}
  document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
  document.getElementById(id).classList.remove("hidden");
  if(id==="admin")loadAdminData();
+ if(id==="announcements")loadAnnouncements();
  if(id==="private"){privateUnread=0;updateBadges();if(currentUser)loadPrivateData();}
  if(id==="chat"){generalUnread=0;updateBadges();}
 };
@@ -667,8 +711,7 @@ window.openPrivateConversation=async member=>{
     if(!mine)addText(content,"strong",data.senderName||"Membre");
     if(data.deleted)addText(content,"p","Ce message a été supprimé.");
     else if(data.type==="file"&&data.fileURL){renderSharedFile(content,data);}
-    else 
-if(data.type==="audio"&&data.audioURL){addText(content,"div","🎤 Message vocal · "+(data.audioDuration||0)+" s","voiceLabel");const player=document.createElement("audio");player.controls=true;player.preload="metadata";player.src=data.audioURL;player.className="voicePlayer";content.appendChild(player);}
+    else if(data.type==="audio"&&data.audioURL){addText(content,"div","🎤 Message vocal · "+(data.audioDuration||0)+" s","voiceLabel");const player=document.createElement("audio");player.controls=true;player.preload="metadata";player.src=data.audioURL;player.className="voicePlayer";content.appendChild(player);}
     else addText(content,"p",data.text||"");
     const time=data.createdAt?.toDate?.();if(time)addText(content,"div",time.toLocaleString("fr-FR")+(data.editedAt?" · modifié":""),"privateTime");
     addMessageActions(content,"private",item,data,mine);
@@ -691,6 +734,87 @@ window.sendPrivateMessage=async()=>{
   input.value="";document.getElementById("privateStatus").textContent="Message envoyé.";
  }catch(e){alert("Envoi impossible : "+e.message);}
 };
+ 
+function canPublishAnnouncements(){
+ return !!currentUser && (isAdmin || (currentProfile?.role==="teacher" && currentProfile?.status==="active"));
+}
+window.loadAnnouncements=()=>{
+ const list=document.getElementById("announcementsList");
+ const composer=document.getElementById("announcementComposer");
+ if(!list||!composer)return;
+ composer.classList.toggle("hidden",!canPublishAnnouncements());
+ if(!currentUser || !canParticipate()){
+  list.textContent="Connectez-vous avec un compte actif pour consulter les annonces.";
+  if(announcementsUnsubscribe){announcementsUnsubscribe();announcementsUnsubscribe=null;}
+  return;
+ }
+ if(announcementsUnsubscribe)return;
+ const q=query(collection(db,"announcements"),orderBy("createdAt","desc"));
+ announcementsUnsubscribe=onSnapshot(q,snapshot=>{
+  list.innerHTML="";
+  if(snapshot.empty){list.textContent="Aucune annonce publiée pour le moment.";return;}
+  snapshot.forEach(item=>{
+   const a=item.data();
+   const card=document.createElement("article");card.className="announcement-item";
+const title=document.createElement("h3");title.textContent=a.title||"Annonce";
+   const meta=document.createElement("div");meta.className="announcement-meta";
+   let date="Date non disponible";
+   if(a.createdAt?.toDate)date=a.createdAt.toDate().toLocaleString("fr-FR");
+   meta.textContent=(a.authorName||"Administration")+" • "+date;
+   const body=document.createElement("div");body.className="announcement-content";body.textContent=a.content||"";
+   card.append(title,meta,body);
+   if(currentUser && (isAdmin || a.authorId===currentUser.uid)){
+    const actions=document.createElement("div");actions.className="announcement-actions";
+    const edit=document.createElement("button");edit.type="button";edit.textContent="Modifier";
+    edit.onclick=()=>editAnnouncement(item.id,a);
+    const del=document.createElement("button");del.type="button";del.textContent="Supprimer";
+    del.onclick=()=>removeAnnouncement(item.id);
+    actions.append(edit,del);card.append(actions);
+   }
+   list.append(card);
+  });
+ },error=>{
+  console.error(error);list.textContent="Impossible de charger les annonces. Vérifiez les règles Firestore.";
+ });
+};
+window.publishAnnouncement=async()=>{
+ const titleInput=document.getElementById("announcementTitle");
+ const bodyInput=document.getElementById("announcementBody");
+ const status=document.getElementById("announcementStatus");
+ const title=titleInput.value.trim(),content=bodyInput.value.trim();
+ if(!canPublishAnnouncements()){alert("Seuls les enseignants actifs et l'administration peuvent publier.");return;}
+ if(!title||!content){status.textContent="Veuillez remplir le titre et le contenu.";return;}
+ try{
+  status.textContent="Publication en cours...";
+  await addDoc(collection(db,"announcements"),{
+   title,content,authorId:currentUser.uid,
+   authorName:currentProfile?.fullName||currentUser.email||"Membre",
+   createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+  });
+  titleInput.value="";bodyInput.value="";
+  status.textContent="Votre annonce est publiée et visible par les membres.";
+ }catch(e){
+  console.error(e);status.textContent="Publication impossible : "+e.message;
+ }
+};
+window.editAnnouncement=async(id,a)=>{
+ if(!currentUser||(!isAdmin&&a.authorId!==currentUser.uid))return;
+ const title=prompt("Modifier le titre :",a.title||"");
+ if(title===null)return;
+ const content=prompt("Modifier le contenu :",a.content||"");
+ if(content===null)return;
+ if(!title.trim()||!content.trim()){alert("Le titre et le contenu sont obligatoires.");return;}
+ try{
+  await updateDoc(doc(db,"announcements",id),{title:title.trim(),content:content.trim(),updatedAt:serverTimestamp()});
+ }catch(e){alert("Modification impossible : "+e.message);}
+};
+window.removeAnnouncement=async(id)=>{
+ if(!currentUser)return;
+ if(!confirm("Voulez-vous vraiment supprimer cette annonce ?"))return;
+ try{await deleteDoc(doc(db,"announcements",id));}
+ catch(e){alert("Suppression impossible : "+e.message);}
+};
+ 
 onAuthStateChanged(auth,async user=>{
  currentUser=user;currentProfile=null;isAdmin=false;
  if(privateMessagesUnsubscribe){privateMessagesUnsubscribe();privateMessagesUnsubscribe=null;}
@@ -778,5 +902,8 @@ window.sendMessage=async()=>{
 </script>
 </body>
 </html>
- 
+
+               
+  
+
  
