@@ -114,25 +114,40 @@ Rejoindre la communauté
 <label>Votre promotion</label>
 <select id="promotion">
 <option value="">Choisir votre promotion</option>
-<option value="G1">G1</option>
-<option value="G2">G2</option>
-<option value="G3">G3</option>
 <option value="L1">L1</option>
 <option value="L2">L2</option>
+<option value="L3">L3</option>
 </select>
+
+<label>Votre filière</label>
+<select id="studentDepartment" onchange="changeDepartment()">
+<option value="">Choisir votre filière</option>
+<option value="Informatique et Anglais des Affaires">Informatique et Anglais des Affaires</option>
+<option value="Informatique Appliquée à la gestion des entreprises">Informatique Appliquée à la gestion des entreprises</option>
+<option value="Conception des Systèmes informatiques">Conception des Systèmes informatiques</option>
+<option value="Maintenance des Réseaux">Maintenance des Réseaux</option>
+<option value="Télécommunications et Réseaux">Télécommunications et Réseaux</option>
+<option value="Sage Femme">Sage Femme</option>
+<option value="Soins généraux">Soins généraux</option>
+<option value="Labo">Labo</option>
+<option value="Électricité Industriel">Électricité Industriel</option>
+<option value="Autres">Autres</option>
+</select>
+
+<div id="otherField" class="hidden">
+<label>Précisez votre filière</label>
+<input id="otherDepartment" placeholder="Entrez le nom de votre filière">
+</div>
 
 </div>
 
 <div id="teacherFields" class="hidden">
-
 <label>Votre département / filière</label>
-<input id="department" placeholder="Exemple : Informatique">
-
+<input id="teacherDepartment" placeholder="Exemple : Informatique">
 <p class="small">
 Votre statut d'enseignant devra être vérifié
 par l'administration de l'ISTG-NGIDI.
 </p>
-
 </div>
 
 <button onclick="register()">S'inscrire</button>
@@ -150,49 +165,35 @@ par l'administration de l'ISTG-NGIDI.
 <button onclick="login()">Se connecter</button>
 
 <p id="accountStatus"></p>
-
 <button onclick="logout()">Se déconnecter</button>
 
 </section>
 
 <section id="profile" class="card hidden">
-
 <h2>Mon profil</h2>
 <div id="profileInfo" class="status">
 Connectez-vous pour consulter votre profil.
 </div>
-
 </section>
 
 <section id="chat" class="card hidden">
-
 <h2>Discussion générale</h2>
-
 <p id="userStatus">Connectez-vous pour participer.</p>
-
 <div id="chatMessages"></div>
-
-<textarea id="messageInput"
-placeholder="Écrivez votre message..."></textarea>
-
+<textarea id="messageInput" placeholder="Écrivez votre message..."></textarea>
 <button onclick="sendMessage()">Envoyer le message</button>
-
 </section>
 
 <section id="announcements" class="card hidden">
-
 <h2>Annonces de l'Institut</h2>
-
 <p>
 Bienvenue sur l'espace des annonces officielles
 de l'ISTG-NGIDI.
 </p>
-
 <p>
 Les informations importantes de l'administration
 seront publiées ici.
 </p>
-
 </section>
 
 </main>
@@ -230,7 +231,6 @@ import {
 from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 // Configuration Firebase ISTG-NGIDI
-
 const firebaseConfig = {
  apiKey: "AIzaSyAtOYr3JcwySFxFIhxd5LCzCvHHjTkX8Ic",
  authDomain: "istg-ngidi.firebaseapp.com",
@@ -248,7 +248,6 @@ let currentUser = null;
 let currentProfile = null;
 
 // Navigation
-
 window.show = function(id){
  document.querySelectorAll("main section").forEach(s=>{
   s.classList.add("hidden");
@@ -257,7 +256,6 @@ window.show = function(id){
 };
 
 // Affichage des champs selon le statut
-
 window.changeRole = function(){
 
  const role = document.getElementById("role").value;
@@ -270,8 +268,17 @@ window.changeRole = function(){
 
 };
 
-// Inscription
+// Affichage du champ Autres
+window.changeDepartment = function(){
 
+ const department = document.getElementById("studentDepartment").value;
+
+ document.getElementById("otherField")
+ .classList.toggle("hidden",department !== "Autres");
+
+};
+
+// Inscription
 window.register = async function(){
 
  const name = document.getElementById("name").value.trim();
@@ -280,7 +287,9 @@ window.register = async function(){
  const role = document.getElementById("role").value;
 
  const promotion = document.getElementById("promotion").value;
- const department = document.getElementById("department").value.trim();
+ const selectedDepartment = document.getElementById("studentDepartment").value;
+ const otherDepartment = document.getElementById("otherDepartment").value.trim();
+ const teacherDepartment = document.getElementById("teacherDepartment").value.trim();
 
  if(!name || !email || !password || !role){
   alert("Remplissez tous les champs obligatoires.");
@@ -292,14 +301,40 @@ window.register = async function(){
   return;
  }
 
- if(role === "student" && !promotion){
-  alert("Veuillez choisir votre promotion.");
-  return;
+ let department = "";
+
+ if(role === "student"){
+
+  if(!promotion){
+   alert("Veuillez choisir votre promotion.");
+   return;
+  }
+
+  if(!selectedDepartment){
+   alert("Veuillez choisir votre filière.");
+   return;
+  }
+
+  if(selectedDepartment === "Autres"){
+   if(!otherDepartment){
+    alert("Veuillez préciser votre filière.");
+    return;
+   }
+   department = otherDepartment;
+  }else{
+   department = selectedDepartment;
+  }
+
  }
 
- if(role === "teacher" && !department){
-  alert("Veuillez indiquer votre département ou filière.");
-  return;
+ if(role === "teacher"){
+
+  if(!teacherDepartment){
+   alert("Veuillez indiquer votre département ou filière.");
+   return;
+  }
+
+  department = teacherDepartment;
  }
 
  try{
@@ -313,7 +348,7 @@ window.register = async function(){
    email:email,
    role:role === "student" ? "student" : "teacher_pending",
    promotion:role === "student" ? promotion : "",
-   department:role === "teacher" ? department : "",
+   department:department,
    status:role === "teacher" ? "pending" : "active",
    createdAt:serverTimestamp()
   };
@@ -340,7 +375,6 @@ window.register = async function(){
 };
 
 // Connexion
-
 window.login = async function(){
 
  try{
@@ -352,7 +386,6 @@ window.login = async function(){
   );
 
   alert("Connexion réussie !");
-
   show("profile");
 
  }catch(error){
@@ -364,7 +397,6 @@ window.login = async function(){
 };
 
 // Déconnexion
-
 window.logout = async function(){
 
  try{
@@ -378,7 +410,6 @@ window.logout = async function(){
 };
 
 // Surveillance de la connexion
-
 onAuthStateChanged(auth,async user=>{
 
  currentUser = user;
@@ -431,15 +462,19 @@ onAuthStateChanged(auth,async user=>{
    ["E-mail",currentProfile.email],
    ["Statut",roleName],
    ["Promotion",currentProfile.promotion || "Non applicable"],
-   ["Département",currentProfile.department || "Non renseigné"]
+   ["Filière / Département",currentProfile.department || "Non renseigné"]
   ];
 
   info.forEach(([label,value])=>{
+
    const p = document.createElement("p");
    const strong = document.createElement("strong");
+
    strong.textContent = label + " : ";
    p.append(strong,document.createTextNode(value));
+
    document.getElementById("profileInfo").appendChild(p);
+
   });
 
  }else{
@@ -452,7 +487,6 @@ onAuthStateChanged(auth,async user=>{
 });
 
 // Discussion générale
-
 const messagesQuery = query(
  collection(db,"messages"),
  orderBy("createdAt")
@@ -486,7 +520,6 @@ onSnapshot(messagesQuery,snapshot=>{
 },error=>console.error(error));
 
 // Envoi de messages
-
 window.sendMessage = async function(){
 
  if(!currentUser){
