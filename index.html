@@ -313,7 +313,7 @@ function voiceMimeType(){
 }
 window.toggleVoiceRecording=async(target)=>{
  if(!canParticipate()){alert('Connectez-vous avec un compte actif pour envoyer un vocal.');return;}
- if(target==='private'&&(!activeConversationId||!activeRecipient)){alert('Choisissez d’abord un membre dans la messagerie privée.');return;}
+if(target==='private'&&(!activeConversationId||!activeRecipient)){alert('Choisissez d’abord un membre dans la messagerie privée.');return;}
  if(activeRecorder&&activeRecorder.state==='recording'){
   if(recordingTarget!==target){alert('Terminez d’abord l’enregistrement vocal en cours.');return;}
   activeRecorder.stop();return;
@@ -434,7 +434,7 @@ window.enableNotifications=async()=>{
  if(!("Notification" in window)){document.getElementById("notificationStatus").textContent="Ce navigateur ne prend pas en charge les notifications.";return;}
  try{
   const permission=await Notification.requestPermission();
-  document.getElementById("notificationStatus").textContent=permission==="granted"?"Notifications du téléphone activées.":"Autorisation refusée. Les alertes resteront visibles sur le site.";
+document.getElementById("notificationStatus").textContent=permission==="granted"?"Notifications du téléphone activées.":"Autorisation refusée. Les alertes resteront visibles sur le site.";
  }catch(e){document.getElementById("notificationStatus").textContent="Impossible d'activer les notifications.";}
 };
 window.show=id=>{
@@ -558,7 +558,7 @@ function renderContacts(list){
 }
 window.filterContacts=()=>{
  const search=document.getElementById("contactSearch").value.trim().toLowerCase();
- renderContacts(privateContacts.filter(m=>(m.fullName||"").toLowerCase().includes(search)||(m.department||"").toLowerCase().includes(search)||(m.promotion||"").toLowerCase().includes(search)));
+renderContacts(privateContacts.filter(m=>(m.fullName||"").toLowerCase().includes(search)||(m.department||"").toLowerCase().includes(search)||(m.promotion||"").toLowerCase().includes(search)));
 };
 function stopConversationListeners(){
  Object.values(conversationMessageListeners).forEach(unsubscribe=>{if(unsubscribe)unsubscribe();});conversationMessageListeners={};
@@ -667,7 +667,8 @@ window.openPrivateConversation=async member=>{
     if(!mine)addText(content,"strong",data.senderName||"Membre");
     if(data.deleted)addText(content,"p","Ce message a été supprimé.");
     else if(data.type==="file"&&data.fileURL){renderSharedFile(content,data);}
-    else if(data.type==="audio"&&data.audioURL){addText(content,"div","🎤 Message vocal · "+(data.audioDuration||0)+" s","voiceLabel");const player=document.createElement("audio");player.controls=true;player.preload="metadata";player.src=data.audioURL;player.className="voicePlayer";content.appendChild(player);}
+    else 
+if(data.type==="audio"&&data.audioURL){addText(content,"div","🎤 Message vocal · "+(data.audioDuration||0)+" s","voiceLabel");const player=document.createElement("audio");player.controls=true;player.preload="metadata";player.src=data.audioURL;player.className="voicePlayer";content.appendChild(player);}
     else addText(content,"p",data.text||"");
     const time=data.createdAt?.toDate?.();if(time)addText(content,"div",time.toLocaleString("fr-FR")+(data.editedAt?" · modifié":""),"privateTime");
     addMessageActions(content,"private",item,data,mine);
@@ -709,7 +710,7 @@ onAuthStateChanged(auth,async user=>{
    }
   }catch(e){console.error(e);}
  }
-  adminNav.classList.toggle("hidden",!isAdmin);
+ adminNav.classList.toggle("hidden",!isAdmin);
  const connected=!!user;
  document.getElementById("userStatus").textContent=connected?"Connecté : "+(currentProfile?.fullName||user.email):"Connectez-vous pour participer.";
  document.getElementById("accountStatus").textContent=connected?"Vous êtes connecté à la communauté.":"Vous n'êtes pas connecté.";
@@ -777,3 +778,5 @@ window.sendMessage=async()=>{
 </script>
 </body>
 </html>
+ 
+ 
