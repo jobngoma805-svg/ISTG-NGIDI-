@@ -1,11 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ISTG-NGIDI | Communauté</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#17243b}
@@ -15,20 +13,18 @@ header p{margin:8px 0 0}
 nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;background:white;padding:12px}
 button{border:0;border-radius:8px;padding:12px 16px;background:#1769c2;color:white;font-weight:bold;cursor:pointer;margin:3px}
 button:disabled{opacity:.55;cursor:not-allowed}
-nav button{background:#e8f0fb;color:#123d75}
+nav button{background:#e8f0fb;color:#123d75;position:relative}
 main{max-width:850px;margin:20px auto;padding:12px}
 .card{background:white;padding:20px;border-radius:14px;margin-bottom:16px;box-shadow:0 3px 12px #0000000d}
 h2{color:#123d75}
 input,select,textarea{width:100%;padding:13px;margin:7px 0 14px;border:1px solid #ccd5e1;border-radius:8px;font-size:16px}
 textarea{min-height:80px}
-.hidden{display:none}
-#chatMessages{height:300px;overflow-y:auto;background:#f5f7fa;padding:10px;border-radius:8px}
+.hidden{display:none!important}
+#chatMessages,#privateMessages{height:300px;overflow-y:auto;background:#f5f7fa;padding:10px;border-radius:8px}
 .msg{background:white;border-radius:8px;padding:10px;margin:8px 0;overflow-wrap:anywhere;display:flex;gap:10px;align-items:flex-start}
 .msgPhoto{width:38px;height:38px;min-width:38px;border-radius:50%;object-fit:cover;background:#e2e8f0}
 .msgContent{flex:1;min-width:0}
 .small{font-size:12px;color:#64748b}
-footer{text-align:center;padding:20px;color:#667}
-.status{padding:12px;background:#e8f0fb;border-radius:8px}
 #profilePhoto{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #1769c2;background:#e2e8f0;display:block;margin:10px auto}
 .photoArea{text-align:center}
 #photoStatus{font-size:14px;margin:10px 0;color:#1769c2}
@@ -38,68 +34,49 @@ footer{text-align:center;padding:20px;color:#667}
 .good{background:#e4f7eb;color:#176b38}
 .bad{background:#fde8e8;color:#a12626}
 hr{border:0;border-top:1px solid #e2e8f0;margin:18px 0}
-#privateMessages{height:300px;overflow-y:auto;background:#f5f7fa;padding:10px;border-radius:8px}
 .privateMine{background:#dcecff;margin-left:35px}
 .privateOther{background:white;margin-right:35px}
 .privateTime{font-size:11px;color:#64748b;margin-top:5px}
 .conversationButton{display:block;width:100%;text-align:left;background:#e8f0fb;color:#123d75;margin:7px 0}
+.badgeCount{display:inline-block;background:#dc2626;color:white;border-radius:20px;padding:2px 7px;font-size:11px;margin-left:4px}
+#notificationToast{position:fixed;bottom:15px;left:12px;right:12px;max-width:450px;margin:auto;background:#123d75;color:white;padding:15px;border-radius:10px;box-shadow:0 4px 15px #0004;z-index:9999;display:none}
+#notificationToast strong{display:block;margin-bottom:5px}
 </style>
 </head>
-
 <body>
 <header>
 <h1>ISTG-NGIDI</h1>
 <p>Institut Supérieur Technique des Gestions Ngidi</p>
 <p>Notre communauté, notre avenir !</p>
 </header>
-
 <nav>
 <button onclick="show('home')">Accueil</button>
 <button onclick="show('account')">Connexion / Inscription</button>
-<button onclick="show('chat')">Discussion</button>
-<button onclick="show('private')">Messages privés</button>
+<button onclick="show('chat')">Discussion <span id="generalBadge"></span></button>
+<button onclick="show('private')">Messages privés <span id="privateBadge"></span></button>
 <button onclick="show('announcements')">Annonces</button>
 <button onclick="show('profile')">Mon profil</button>
 <button id="adminNav" class="hidden" onclick="show('admin')">Administration</button>
 </nav>
-
 <main>
-
 <section id="home" class="card">
 <h2>Bienvenue dans notre communauté !</h2>
 <p>Un espace numérique pour réunir les étudiants, les enseignants et les membres de l'administration de l'ISTG-NGIDI.</p>
 <p>Échangeons, partageons nos connaissances et construisons notre avenir ensemble.</p>
 <button onclick="show('account')">Rejoindre la communauté</button>
 </section>
-
 <section id="account" class="card hidden">
 <h2>Créer un compte</h2>
-
-<label>Nom complet</label>
-<input id="name" placeholder="Votre nom complet">
-
-<label>Adresse e-mail</label>
-<input id="email" type="email" placeholder="Votre adresse e-mail">
-
-<label>Mot de passe</label>
-<input id="password" type="password" placeholder="Minimum 6 caractères">
-
+<label>Nom complet</label><input id="name" placeholder="Votre nom complet">
+<label>Adresse e-mail</label><input id="email" type="email" placeholder="Votre adresse e-mail">
+<label>Mot de passe</label><input id="password" type="password" placeholder="Minimum 6 caractères">
 <label>Vous êtes :</label>
 <select id="role" onchange="changeRole()">
-<option value="">Choisir votre statut</option>
-<option value="student">Étudiant</option>
-<option value="teacher">Enseignant</option>
+<option value="">Choisir votre statut</option><option value="student">Étudiant</option><option value="teacher">Enseignant</option>
 </select>
-
 <div id="studentFields" class="hidden">
 <label>Votre promotion</label>
-<select id="promotion">
-<option value="">Choisir votre promotion</option>
-<option value="L1">L1</option>
-<option value="L2">L2</option>
-<option value="L3">L3</option>
-</select>
-
+<select id="promotion"><option value="">Choisir votre promotion</option><option value="L1">L1</option><option value="L2">L2</option><option value="L3">L3</option></select>
 <label>Votre filière</label>
 <select id="studentDepartment" onchange="changeDepartment()">
 <option value="">Choisir votre filière</option>
@@ -108,146 +85,68 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:18px 0}
 <option>Conception des Systèmes informatiques</option>
 <option>Maintenance des Réseaux</option>
 <option>Télécommunications et Réseaux</option>
-<option>Sage Femme</option>
-<option>Soins généraux</option>
-<option>Labo</option>
-<option>Électricité Industriel</option>
-<option value="Autres">Autres</option>
+<option>Sage Femme</option><option>Soins généraux</option><option>Labo</option><option>Électricité Industriel</option><option value="Autres">Autres</option>
 </select>
-
-<div id="otherField" class="hidden">
-<label>Précisez votre filière</label>
-<input id="otherDepartment" placeholder="Nom de votre filière">
+<div id="otherField" class="hidden"><label>Précisez votre filière</label><input id="otherDepartment" placeholder="Nom de votre filière"></div>
 </div>
-</div>
-
 <div id="teacherFields" class="hidden">
-<label>Votre département / filière</label>
-<input id="teacherDepartment" placeholder="Exemple : Informatique">
+<label>Votre département / filière</label><input id="teacherDepartment" placeholder="Exemple : Informatique">
 <p class="small">Votre inscription devra être vérifiée par l'administration.</p>
 </div>
-
 <button onclick="register()">S'inscrire</button>
-
-<hr>
-<h2>Déjà membre ?</h2>
-
-<label>Adresse e-mail</label>
-<input id="loginEmail" type="email" placeholder="Votre adresse e-mail">
-
-<label>Mot de passe</label>
-<input id="loginPassword" type="password" placeholder="Votre mot de passe">
-
+<hr><h2>Déjà membre ?</h2>
+<label>Adresse e-mail</label><input id="loginEmail" type="email" placeholder="Votre adresse e-mail">
+<label>Mot de passe</label><input id="loginPassword" type="password" placeholder="Votre mot de passe">
 <button onclick="login()">Se connecter</button>
-<p id="accountStatus"></p>
-<button onclick="logout()">Se déconnecter</button>
+<p id="accountStatus"></p><button onclick="logout()">Se déconnecter</button>
 </section>
-
 <section id="profile" class="card hidden">
-<h2>Mon profil</h2>
-<div id="profileInfo" class="status">Connectez-vous pour consulter votre profil.</div>
-
-<div id="photoSection" class="hidden">
-<hr>
-<h2>Ma photo de profil</h2>
-<div class="photoArea">
-<img id="profilePhoto" src="" alt="Photo de profil">
-<p class="small">Choisissez une photo depuis votre téléphone.</p>
-</div>
-
-<label>Choisir une photo</label>
-<input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp" onchange="previewPhoto()">
-<button onclick="uploadPhoto()">Enregistrer ma photo</button>
-<p id="photoStatus"></p>
+<h2>Mon profil</h2><div id="profileInfo" class="status">Connectez-vous pour consulter votre profil.</div>
+<div id="photoSection" class="hidden"><hr><h2>Ma photo de profil</h2>
+<div class="photoArea"><img id="profilePhoto" src="" alt="Photo de profil"><p class="small">Choisissez une photo depuis votre téléphone.</p></div>
+<label>Choisir une photo</label><input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp" onchange="previewPhoto()">
+<button onclick="uploadPhoto()">Enregistrer ma photo</button><p id="photoStatus"></p>
 </div>
 </section>
-
 <section id="chat" class="card hidden">
-<h2>Discussion générale</h2>
-<p id="userStatus">Connectez-vous pour participer.</p>
+<h2>Discussion générale</h2><p id="userStatus">Connectez-vous pour participer.</p>
 <div id="chatMessages"></div>
-<textarea id="messageInput" placeholder="Écrivez votre message..."></textarea>
+<textarea id="messageInput" maxlength="2000" placeholder="Écrivez votre message..."></textarea>
 <button onclick="sendMessage()">Envoyer le message</button>
 </section>
-
 <section id="private" class="card hidden">
 <h2>Messagerie privée</h2>
 <p>Échangez directement avec les étudiants et les enseignants de l'Institut.</p>
 <p id="privateAccessStatus" class="status">Connectez-vous avec un compte actif pour utiliser cette messagerie.</p>
-
-<hr>
-<h3>Rechercher un membre</h3>
+<button onclick="enableNotifications()">Activer les notifications du téléphone</button><p id="notificationStatus" class="small"></p>
+<hr><h3>Rechercher un membre</h3>
 <input id="contactSearch" placeholder="Rechercher par nom ou filière..." oninput="filterContacts()">
 <div id="contactList">Connectez-vous pour voir les membres.</div>
-
-<hr>
-<h3>Mes conversations</h3>
-<div id="conversationList">Aucune conversation chargée.</div>
-
-<hr>
-<h3 id="privateChatTitle">Sélectionnez un membre</h3>
+<hr><h3>Mes conversations</h3><div id="conversationList">Aucune conversation chargée.</div>
+<hr><h3 id="privateChatTitle">Sélectionnez un membre</h3>
 <div id="privateMessages"></div>
 <textarea id="privateMessageInput" maxlength="2000" placeholder="Écrivez votre message privé..."></textarea>
-<button onclick="sendPrivateMessage()">Envoyer le message privé</button>
-<p id="privateStatus" class="small"></p>
+<button onclick="sendPrivateMessage()">Envoyer le message privé</button><p id="privateStatus" class="small"></p>
 </section>
-
 <section id="announcements" class="card hidden">
-<h2>Annonces de l'Institut</h2>
-<p>Bienvenue sur l'espace des annonces officielles de l'ISTG-NGIDI.</p>
+<h2>Annonces de l'Institut</h2><p>Bienvenue sur l'espace des annonces officielles de l'ISTG-NGIDI.</p>
 <p>Les informations importantes de l'administration seront publiées ici.</p>
 </section>
-
 <section id="admin" class="card hidden">
-<h2>Tableau de bord administrateur</h2>
-<p class="status">Espace réservé à l'administration de l'ISTG-NGIDI.</p>
-
+<h2>Tableau de bord administrateur</h2><p class="status">Espace réservé à l'administration de l'ISTG-NGIDI.</p>
 <div id="adminSummary" class="status">Chargement des statistiques...</div>
 <button onclick="loadAdminData()">Actualiser les listes</button>
-
-<hr>
-<h2>Demandes des enseignants</h2>
-<div id="teacherRequests">Chargement...</div>
-
-<hr>
-<h2>Tous les membres</h2>
-<div id="allMembers">Chargement...</div>
-
-<p id="adminStatus" class="small"></p>
+<hr><h2>Demandes des enseignants</h2><div id="teacherRequests">Chargement...</div>
+<hr><h2>Tous les membres</h2><div id="allMembers">Chargement...</div><p id="adminStatus" class="small"></p>
 </section>
-
 </main>
-
+<div id="notificationToast"></div>
 <footer>© 2026 ISTG-NGIDI – Communauté officielle</footer>
-
 <script type="module">
-
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
-
-import {
-getAuth,
-createUserWithEmailAndPassword,
-signInWithEmailAndPassword,
-signOut,
-onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-
-import {
-getFirestore,
-collection,
-addDoc,
-query,
-orderBy,
-onSnapshot,
-serverTimestamp,
-doc,
-setDoc,
-getDoc,
-updateDoc,
-getDocs,
-where
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
-
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import {getFirestore,collection,addDoc,query,orderBy,onSnapshot,serverTimestamp,doc,setDoc,getDoc,updateDoc,getDocs,where} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+ 
 const firebaseConfig={
  apiKey:"AIzaSyAtOYr3JcwySFxFIhxd5LCzCvHHjTkX8Ic",
  authDomain:"istg-ngidi.firebaseapp.com",
@@ -256,849 +155,320 @@ const firebaseConfig={
  messagingSenderId:"217529039164",
  appId:"1:217529039164:web:700c662ea4bf44f08c0639"
 };
-
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
-
 const CLOUDINARY_NAME="iru2yu2o";
 const UPLOAD_PRESET="istg_ngidi_photos";
-
-let currentUser=null;
-let currentProfile=null;
-let isAdmin=false;
-let selectedPhoto=null;
-
-let privateContacts=[];
-let activeConversationId=null;
-let activeRecipient=null;
-let privateMessagesUnsubscribe=null;
-let conversationsUnsubscribe=null;
-
-window.show=id=>{
- if(id==="admin"&&!isAdmin){
-  alert("Accès réservé à l'administrateur.");
-  return;
+let currentUser=null,currentProfile=null,isAdmin=false,selectedPhoto=null;
+let privateContacts=[],activeConversationId=null,activeRecipient=null;
+let privateMessagesUnsubscribe=null,conversationsUnsubscribe=null,generalMessagesUnsubscribe=null;
+let conversationMessageListeners={},generalUnread=0,privateUnread=0,notificationTimer=null,firstGeneralSnapshot=true;
+ 
+function addText(parent,tag,text,className=""){
+ const el=document.createElement(tag);el.textContent=text;if(className)el.className=className;parent.appendChild(el);return el;
+}
+function updateBadges(){
+ document.getElementById("generalBadge").innerHTML=generalUnread?`<span class="badgeCount">${generalUnread}</span>`:"";
+ document.getElementById("privateBadge").innerHTML=privateUnread?`<span class="badgeCount">${privateUnread}</span>`:"";
+}
+function showToast(title,message){
+ const box=document.getElementById("notificationToast");box.innerHTML="";
+ addText(box,"strong",title);addText(box,"span",message);box.style.display="block";
+ clearTimeout(notificationTimer);notificationTimer=setTimeout(()=>box.style.display="none",5000);
+}
+function notifyUser(title,message){
+ showToast(title,message);
+ if("Notification" in window&&Notification.permission==="granted"){
+  try{new Notification(title,{body:message});}catch(e){console.log(e);}
  }
-
+}
+window.enableNotifications=async()=>{
+ if(!("Notification" in window)){document.getElementById("notificationStatus").textContent="Ce navigateur ne prend pas en charge les notifications.";return;}
+ try{
+  const permission=await Notification.requestPermission();
+  document.getElementById("notificationStatus").textContent=permission==="granted"?"Notifications du téléphone activées.":"Autorisation refusée. Les alertes resteront visibles sur le site.";
+ }catch(e){document.getElementById("notificationStatus").textContent="Impossible d'activer les notifications.";}
+};
+window.show=id=>{
+ if(id==="admin"&&!isAdmin){alert("Accès réservé à l'administrateur.");return;}
  document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
  document.getElementById(id).classList.remove("hidden");
-
  if(id==="admin")loadAdminData();
- if(id==="private"&&currentUser)loadPrivateData();
+ if(id==="private"){privateUnread=0;updateBadges();if(currentUser)loadPrivateData();}
+ if(id==="chat"){generalUnread=0;updateBadges();}
 };
-
 window.changeRole=()=>{
  const r=document.getElementById("role").value;
  document.getElementById("studentFields").classList.toggle("hidden",r!=="student");
  document.getElementById("teacherFields").classList.toggle("hidden",r!=="teacher");
 };
-
 window.changeDepartment=()=>{
- document.getElementById("otherField").classList.toggle(
-  "hidden",
-  document.getElementById("studentDepartment").value!=="Autres"
- );
+ document.getElementById("otherField").classList.toggle("hidden",document.getElementById("studentDepartment").value!=="Autres");
 };
-
 window.register=async()=>{
- const name=document.getElementById("name").value.trim();
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const role=document.getElementById("role").value;
-
- let department="";
- let promotion=document.getElementById("promotion").value;
-
- if(!name||!email||!password||!role){
-  alert("Remplissez tous les champs obligatoires.");
-  return;
- }
-
- if(password.length<6){
-  alert("Le mot de passe doit contenir au moins 6 caractères.");
-  return;
- }
-
+ const name=document.getElementById("name").value.trim(),email=document.getElementById("email").value.trim(),password=document.getElementById("password").value,role=document.getElementById("role").value;
+ let department="";const promotion=document.getElementById("promotion").value;
+ if(!name||!email||!password||!role){alert("Remplissez tous les champs obligatoires.");return;}
+ if(password.length<6){alert("Le mot de passe doit contenir au moins 6 caractères.");return;}
  if(role==="student"){
   const choice=document.getElementById("studentDepartment").value;
-
-  if(!promotion||!choice){
-   alert("Choisissez votre promotion et votre filière.");
-   return;
-  }
-
-  department=choice==="Autres"
-   ?document.getElementById("otherDepartment").value.trim()
-   :choice;
-
-  if(!department){
-   alert("Précisez votre filière.");
-   return;
-  }
+  if(!promotion||!choice){alert("Choisissez votre promotion et votre filière.");return;}
+  department=choice==="Autres"?document.getElementById("otherDepartment").value.trim():choice;
+  if(!department){alert("Précisez votre filière.");return;}
  }else{
   department=document.getElementById("teacherDepartment").value.trim();
-
-  if(!department){
-   alert("Indiquez votre département ou filière.");
-   return;
-  }
+  if(!department){alert("Indiquez votre département ou filière.");return;}
  }
-
  try{
   const credential=await createUserWithEmailAndPassword(auth,email,password);
-
   await setDoc(doc(db,"members",credential.user.uid),{
-   fullName:name,
-   email,
-   role:role==="student"?"student":"teacher_pending",
-   promotion:role==="student"?promotion:"",
-   department,
-   photoURL:"",
-   status:role==="teacher"?"pending":"active",
-   createdAt:serverTimestamp()
+   fullName:name,email,role:role==="student"?"student":"teacher_pending",
+   promotion:role==="student"?promotion:"",department,photoURL:"",
+   status:role==="teacher"?"pending":"active",createdAt:serverTimestamp()
   });
-
-  alert(
-   role==="student"
-   ?"Bienvenue ! Votre compte étudiant est créé."
-   :"Votre demande d'inscription comme enseignant est envoyée et attend la validation."
-  );
-
+  alert(role==="student"?"Bienvenue ! Votre compte étudiant est créé.":"Votre demande d'inscription comme enseignant est envoyée et attend la validation.");
   show("profile");
-
- }catch(e){
-  alert("Erreur : "+e.message);
- }
+ }catch(e){alert("Erreur : "+e.message);}
 };
-
 window.login=async()=>{
- try{
-  await signInWithEmailAndPassword(
-   auth,
-   document.getElementById("loginEmail").value.trim(),
-   document.getElementById("loginPassword").value
-  );
 
-  alert("Connexion réussie !");
-  show("profile");
-
- }catch(e){
-  alert("Erreur : "+e.message);
- }
+  try{
+  await signInWithEmailAndPassword(auth,document.getElementById("loginEmail").value.trim(),document.getElementById("loginPassword").value);
+  alert("Connexion réussie !");show("profile");
+ }catch(e){alert("Erreur : "+e.message);}
 };
-
 window.logout=async()=>{
- try{
-  await signOut(auth);
-  alert("Déconnexion effectuée.");
-  show("home");
- }catch(e){
-  alert("Erreur : "+e.message);
- }
+ try{await signOut(auth);alert("Déconnexion effectuée.");show("home");}
+ catch(e){alert("Erreur : "+e.message);}
 };
-
 window.previewPhoto=()=>{
- const file=document.getElementById("photoFile").files[0];
-
- if(!file){
-  selectedPhoto=null;
-  return;
- }
-
- if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
-  alert("Choisissez une image JPG, PNG ou WebP.");
-  document.getElementById("photoFile").value="";
-  return;
- }
-
- if(file.size>5*1024*1024){
-  alert("La photo ne doit pas dépasser 5 Mo.");
-  document.getElementById("photoFile").value="";
-  return;
- }
-
- selectedPhoto=file;
- document.getElementById("profilePhoto").src=URL.createObjectURL(file);
+ const file=document.getElementById("photoFile").files[0];if(!file){selectedPhoto=null;return;}
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){alert("Choisissez une image JPG, PNG ou WebP.");document.getElementById("photoFile").value="";return;}
+ if(file.size>5*1024*1024){alert("La photo ne doit pas dépasser 5 Mo.");document.getElementById("photoFile").value="";return;}
+ selectedPhoto=file;document.getElementById("profilePhoto").src=URL.createObjectURL(file);
  document.getElementById("photoStatus").textContent="Aperçu. Appuyez sur Enregistrer ma photo.";
 };
-
 window.uploadPhoto=async()=>{
- if(!currentUser||!currentProfile){
-  alert("Connectez-vous d'abord.");
-  return;
- }
-
- if(!selectedPhoto){
-  alert("Veuillez choisir une photo.");
-  return;
- }
-
- const status=document.getElementById("photoStatus");
- status.textContent="Envoi en cours...";
-
+ if(!currentUser||!currentProfile){alert("Connectez-vous d'abord.");return;}
+ if(!selectedPhoto){alert("Veuillez choisir une photo.");return;}
+ const status=document.getElementById("photoStatus");status.textContent="Envoi en cours...";
  try{
-  const fd=new FormData();
-  fd.append("file",selectedPhoto);
-  fd.append("upload_preset",UPLOAD_PRESET);
-
-  const response=await fetch(
-   `https://api.cloudinary.com/v1_1/${CLOUDINARY_NAME}/image/upload`,
-   {method:"POST",body:fd}
-  );
-
-  const result=await response.json();
-
-  if(!response.ok){
-   throw new Error(result.error?.message||"Échec de l'envoi.");
-  }
-
-  await updateDoc(doc(db,"members",currentUser.uid),{
-   photoURL:result.secure_url
-  });
-
-  currentProfile.photoURL=result.secure_url;
-  document.getElementById("profilePhoto").src=result.secure_url;
-
-  selectedPhoto=null;
-  document.getElementById("photoFile").value="";
-  status.textContent="Photo enregistrée avec succès !";
-
- }catch(e){
-  status.textContent="Erreur : "+e.message;
-  alert("Impossible d'enregistrer la photo : "+e.message);
- }
+  const fd=new FormData();fd.append("file",selectedPhoto);fd.append("upload_preset",UPLOAD_PRESET);
+  const response=await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_NAME}/image/upload`,{method:"POST",body:fd});
+  const result=await response.json();if(!response.ok)throw new Error(result.error?.message||"Échec de l'envoi.");
+  await updateDoc(doc(db,"members",currentUser.uid),{photoURL:result.secure_url});
+  currentProfile.photoURL=result.secure_url;document.getElementById("profilePhoto").src=result.secure_url;
+  selectedPhoto=null;document.getElementById("photoFile").value="";status.textContent="Photo enregistrée avec succès !";
+ }catch(e){status.textContent="Erreur : "+e.message;alert("Impossible d'enregistrer la photo : "+e.message);}
 };
-
-function addText(parent,tag,text,className=""){
- const el=document.createElement(tag);
- el.textContent=text;
-
- if(className)el.className=className;
-
- parent.appendChild(el);
- return el;
-}
-
 function memberCard(member,id,withActions=false){
- const box=document.createElement("div");
- box.className="member";
-
- const top=document.createElement("div");
- top.className="memberTop";
-
- const left=document.createElement("div");
-
- addText(left,"strong",member.fullName||"Nom non renseigné");
- addText(left,"div",member.email||"E-mail non renseigné","small");
-
- top.appendChild(left);
-
- const state=
-  member.status==="active"?"Actif":
-  member.status==="pending"?"En attente":
-  member.status==="rejected"?"Refusé":
-  member.status||"Non défini";
-
- addText(
-  top,
-  "span",
-  state,
-  "pill "+(member.status==="active"?"good":member.status==="rejected"?"bad":"")
- );
-
- box.appendChild(top);
-
- addText(
-  box,
-  "p",
-  `${member.role||"Rôle inconnu"} • ${member.promotion||"Sans promotion"} • ${member.department||"Filière non renseignée"}`,
-  "small"
- );
-
+ const box=document.createElement("div");box.className="member";
+ const top=document.createElement("div");top.className="memberTop";
+ const left=document.createElement("div");addText(left,"strong",member.fullName||"Nom non renseigné");addText(left,"div",member.email||"E-mail non renseigné","small");top.appendChild(left);
+ const state=member.status==="active"?"Actif":member.status==="pending"?"En attente":member.status==="rejected"?"Refusé":member.status||"Non défini";
+ addText(top,"span",state,"pill "+(member.status==="active"?"good":member.status==="rejected"?"bad":""));box.appendChild(top);
+ addText(box,"p",`${member.role||"Rôle inconnu"} • ${member.promotion||"Sans promotion"} • ${member.department||"Filière non renseignée"}`,"small");
  if(withActions){
-  const accept=document.createElement("button");
-  accept.textContent="Accepter";
-  accept.onclick=()=>changeTeacherStatus(id,"accepted");
-
-  const reject=document.createElement("button");
-  reject.textContent="Refuser";
-  reject.style.background="#b42318";
-  reject.onclick=()=>changeTeacherStatus(id,"rejected");
-
-  box.append(accept,reject);
+  const accept=document.createElement("button");accept.textContent="Accepter";accept.onclick=()=>changeTeacherStatus(id,"accepted");
+  const reject=document.createElement("button");reject.textContent="Refuser";reject.style.background="#b42318";reject.onclick=()=>changeTeacherStatus(id,"rejected");box.append(accept,reject);
  }
-
  return box;
 }
-
 window.loadAdminData=async()=>{
- if(!isAdmin){
-  alert("Accès non autorisé.");
-  return;
- }
-
- const req=document.getElementById("teacherRequests");
- const all=document.getElementById("allMembers");
- const summary=document.getElementById("adminSummary");
-
- req.textContent="Chargement...";
- all.textContent="Chargement...";
-
+ if(!isAdmin){alert("Accès non autorisé.");return;}
+ const req=document.getElementById("teacherRequests"),all=document.getElementById("allMembers"),summary=document.getElementById("adminSummary");
+ req.textContent="Chargement...";all.textContent="Chargement...";
  try{
-  const snap=await getDocs(collection(db,"members"));
-
-  const members=snap.docs.map(d=>({id:d.id,...d.data()}));
-
-  const pending=members.filter(
-   m=>m.role==="teacher_pending"&&m.status==="pending"
-  );
-
-  const students=members.filter(m=>m.role==="student");
-
-  const teachers=members.filter(
-   m=>m.role==="teacher"&&m.status==="active"
-  );
-
-  summary.textContent=
-   `Membres : ${members.length} | Étudiants : ${students.length} | Enseignants actifs : ${teachers.length} | Demandes en attente : ${pending.length}`;
-
-  req.innerHTML="";
-  all.innerHTML="";
-
-  if(!pending.length){
-   addText(req,"p","Aucune demande d'enseignant en attente.");
-  }
-
-  pending.forEach(m=>{
-   req.appendChild(memberCard(m,m.id,true));
-  });
-
-  if(!members.length){
-   addText(all,"p","Aucun membre inscrit.");
-  }
-
-  members.forEach(m=>{
-   all.appendChild(memberCard(m,m.id,false));
-  });
-
+  const snap=await getDocs(collection(db,"members")),members=snap.docs.map(d=>({id:d.id,...d.data()}));
+  const pending=members.filter(m=>m.role==="teacher_pending"&&m.status==="pending"),students=members.filter(m=>m.role==="student"),teachers=members.filter(m=>m.role==="teacher"&&m.status==="active");
+  summary.textContent=`Membres : ${members.length} | Étudiants : ${students.length} | Enseignants actifs : ${teachers.length} | Demandes en attente : ${pending.length}`;
+  req.innerHTML="";all.innerHTML="";
+  if(!pending.length)addText(req,"p","Aucune demande d'enseignant en attente.");
+  pending.forEach(m=>req.appendChild(memberCard(m,m.id,true)));
+  if(!members.length)addText(all,"p","Aucun membre inscrit.");
+  members.forEach(m=>all.appendChild(memberCard(m,m.id,false)));
   document.getElementById("adminStatus").textContent="Listes actualisées.";
-
- }catch(e){
-  req.textContent="Impossible de charger les demandes.";
-  all.textContent="Impossible de charger les membres.";
-  document.getElementById("adminStatus").textContent="Erreur : "+e.message;
- }
+ }catch(e){req.textContent="Impossible de charger les demandes.";all.textContent="Impossible de charger les membres.";document.getElementById("adminStatus").textContent="Erreur : "+e.message;}
 };
-
 window.changeTeacherStatus=async(uid,decision)=>{
- if(!isAdmin)return;
-
- const action=decision==="accepted"?"accepter":"refuser";
-
- if(!confirm(`Confirmer : ${action} cette demande d'enseignant ?`)){
-  return;
- }
-
+ if(!isAdmin)return;const action=decision==="accepted"?"accepter":"refuser";
+ if(!confirm(`Confirmer : ${action} cette demande d'enseignant ?`))return;
  try{
-  if(decision==="accepted"){
-   await updateDoc(doc(db,"members",uid),{
-    role:"teacher",
-    status:"active",
-    reviewedAt:serverTimestamp(),
-    reviewedBy:currentUser.uid
-   });
-  }else{
-   await updateDoc(doc(db,"members",uid),{
-    role:"teacher_rejected",
-    status:"rejected",
-    reviewedAt:serverTimestamp(),
-    reviewedBy:currentUser.uid
-   });
-  }
-
-  alert(decision==="accepted"?"Enseignant accepté.":"Demande refusée.");
-  await loadAdminData();
-
- }catch(e){
-  alert("Action impossible : "+e.message);
- }
+  if(decision==="accepted")await updateDoc(doc(db,"members",uid),{role:"teacher",status:"active",reviewedAt:serverTimestamp(),reviewedBy:currentUser.uid});
+  else await updateDoc(doc(db,"members",uid),{role:"teacher_rejected",status:"rejected",reviewedAt:serverTimestamp(),reviewedBy:currentUser.uid});
+  alert(decision==="accepted"?"Enseignant accepté.":"Demande refusée.");await loadAdminData();
+ }catch(e){alert("Action impossible : "+e.message);}
 };
-
-// =====================================
-// MESSAGERIE PRIVÉE
-// =====================================
-
 function renderContacts(list){
- const area=document.getElementById("contactList");
- area.innerHTML="";
-
- if(!list.length){
-  addText(area,"p","Aucun membre trouvé.");
-  return;
- }
-
+ const area=document.getElementById("contactList");area.innerHTML="";
+ if(!list.length){addText(area,"p","Aucun membre trouvé.");return;}
  list.forEach(member=>{
-  const box=document.createElement("div");
-  box.className="member";
-
-  addText(box,"strong",member.fullName||"Membre");
-
+  const box=document.createElement("div");box.className="member";addText(box,"strong",member.fullName||"Membre");
   const roleName=member.role==="teacher"?"Enseignant":"Étudiant";
-
-  addText(
-   box,
-   "p",
-   `${roleName} • ${member.department||"Filière non renseignée"} • ${member.promotion||"Sans promotion"}`,
-   "small"
-  );
-
-  const button=document.createElement("button");
-  button.textContent="Envoyer un message";
-  button.onclick=()=>openPrivateConversation(member);
-
-  box.appendChild(button);
-  area.appendChild(box);
+  addText(box,"p",`${roleName} • ${member.department||"Filière non renseignée"} • ${member.promotion||"Sans promotion"}`,"small");
+  const button=document.createElement("button");button.textContent="Envoyer un message";button.onclick=()=>openPrivateConversation(member);box.appendChild(button);area.appendChild(box);
  });
 }
-
 window.filterContacts=()=>{
  const search=document.getElementById("contactSearch").value.trim().toLowerCase();
-
- const filtered=privateContacts.filter(member=>{
-  const name=(member.fullName||"").toLowerCase();
-  const department=(member.department||"").toLowerCase();
-  const promotion=(member.promotion||"").toLowerCase();
-
-  return name.includes(search)||
-         department.includes(search)||
-         promotion.includes(search);
- });
-
- renderContacts(filtered);
+ renderContacts(privateContacts.filter(m=>(m.fullName||"").toLowerCase().includes(search)||(m.department||"").toLowerCase().includes(search)||(m.promotion||"").toLowerCase().includes(search)));
 };
-
+function stopConversationListeners(){
+ Object.values(conversationMessageListeners).forEach(unsubscribe=>{if(unsubscribe)unsubscribe();});conversationMessageListeners={};
+}
+function listenForPrivateNotifications(conversations){
+ const validIds=new Set(conversations.map(c=>c.id));
+ Object.keys(conversationMessageListeners).forEach(id=>{if(!validIds.has(id)){conversationMessageListeners[id]();delete conversationMessageListeners[id];}});
+ conversations.forEach(conversation=>{
+  if(conversationMessageListeners[conversation.id])return;
+  const messagesRef=query(collection(db,"conversations",conversation.id,"privateMessages"),orderBy("createdAt"));let initial=true;
+  conversationMessageListeners[conversation.id]=onSnapshot(messagesRef,snapshot=>{
+   if(initial){initial=false;return;}
+   snapshot.docChanges().forEach(change=>{
+    if(change.type!=="added")return;const data=change.doc.data();
+    if(data.senderId===currentUser?.uid||conversation.id===activeConversationId)return;
+    privateUnread++;updateBadges();
+    const otherId=conversation.participants.find(id=>id!==currentUser.uid),member=privateContacts.find(m=>m.id===otherId);
+    notifyUser("Nouveau message privé",(data.senderName||member?.fullName||"Un membre")+" vous a envoyé un message.");
+   });
+  },error=>console.error("Notification privée :",error));
+ });
+}
 window.loadPrivateData=async()=>{
  const status=document.getElementById("privateAccessStatus");
-
- if(!currentUser||!currentProfile||currentProfile.status!=="active"){
-  status.textContent="Votre compte doit être actif pour utiliser la messagerie privée.";
-  document.getElementById("contactList").textContent="Accès non disponible.";
-  return;
- }
-
+ if(!currentUser||!currentProfile||currentProfile.status!=="active"){status.textContent="Votre compte doit être actif pour utiliser la messagerie privée.";document.getElementById("contactList").textContent="Accès non disponible.";return;}
  status.textContent="Messagerie privée activée.";
-
  try{
   const membersSnap=await getDocs(collection(db,"members"));
-
-  privateContacts=membersSnap.docs
-   .filter(d=>d.id!==currentUser.uid)
-   .map(d=>({id:d.id,...d.data()}))
-   .filter(m=>m.status==="active");
-
-  filterContacts();
-
-  if(conversationsUnsubscribe){
-   conversationsUnsubscribe();
-  }
-
-  const conversationsQuery=query(
-   collection(db,"conversations"),
-   where("participants","array-contains",currentUser.uid)
-  );
-
-  conversationsUnsubscribe=onSnapshot(
-   conversationsQuery,
-   snapshot=>{
-    const area=document.getElementById("conversationList");
-    area.innerHTML="";
-
-    const conversations=snapshot.docs.map(d=>({
-     id:d.id,
-     ...d.data()
-    }));
-
-    conversations.sort((a,b)=>{
-     const dateA=a.updatedAt?.toMillis?.()||0;
-     const dateB=b.updatedAt?.toMillis?.()||0;
-     return dateB-dateA;
-    });
-
-    if(!conversations.length){
-     addText(area,"p","Vous n'avez pas encore de conversation.");
-     return;
-    }
-
-    conversations.forEach(conversation=>{
-     const otherId=conversation.participants.find(
-      id=>id!==currentUser.uid
-     );
-
-     const member=privateContacts.find(m=>m.id===otherId);
-
-     const button=document.createElement("button");
-     button.className="conversationButton";
-
-     const name=member?.fullName||"Membre";
-     const last=conversation.lastMessage||"Nouvelle conversation";
-
-     button.textContent=name+" — "+last;
-     button.onclick=()=>{
-      if(member)openPrivateConversation(member);
-     };
-
-     area.appendChild(button);
-    });
-   },
-   error=>{
-    document.getElementById("privateStatus").textContent=
-     "Erreur de chargement des conversations : "+error.message;
-   }
-  );
-
- }catch(e){
-  status.textContent="Erreur : "+e.message;
- }
-};
-
-window.openPrivateConversation=async member=>{
- if(!currentUser||!currentProfile||currentProfile.status!=="active"){
-  alert("Votre compte doit être actif pour envoyer des messages.");
-  return;
- }
-
- if(member.id===currentUser.uid)return;
-
- try{
-  const participants=[currentUser.uid,member.id].sort();
-  const conversationId=participants.join("_");
-
-  const conversationRef=doc(db,"conversations",conversationId);
-  const conversationSnap=await getDoc(conversationRef);
-
-  if(!conversationSnap.exists()){
-   await setDoc(conversationRef,{
-    participants:participants,
-    createdAt:serverTimestamp(),
-    updatedAt:serverTimestamp(),
-    lastMessage:"",
-    lastSenderId:""
+  privateContacts=membersSnap.docs.filter(d=>d.id!==currentUser.uid).map(d=>({id:d.id,...d.data()})).filter(m=>m.status==="active");
+  filterContacts();if(conversationsUnsubscribe)conversationsUnsubscribe();
+  const conversationsQuery=query(collection(db,"conversations"),where("participants","array-contains",currentUser.uid));
+  conversationsUnsubscribe=onSnapshot(conversationsQuery,snapshot=>{
+   const area=document.getElementById("conversationList");area.innerHTML="";
+   const conversations=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+   conversations.sort((a,b)=>(b.updatedAt?.toMillis?.()||0)-(a.updatedAt?.toMillis?.()||0));
+   listenForPrivateNotifications(conversations);
+   if(!conversations.length){addText(area,"p","Vous n'avez pas encore de conversation.");return;}
+   conversations.forEach(conversation=>{
+    const otherId=conversation.participants.find(id=>id!==currentUser.uid),member=privateContacts.find(m=>m.id===otherId);
+    const button=document.createElement("button");button.className="conversationButton";
+    button.textContent=(member?.fullName||"Membre")+" — "+(conversation.lastMessage||"Nouvelle conversation");
+    button.onclick=()=>{if(member)openPrivateConversation(member);};area.appendChild(button);
    });
-  }
-
-  activeConversationId=conversationId;
-  activeRecipient=member;
-
-  document.getElementById("privateChatTitle").textContent=
-   "Conversation avec "+(member.fullName||"Membre");
-
-  document.getElementById("privateMessages").innerHTML="";
-
-  if(privateMessagesUnsubscribe){
-   privateMessagesUnsubscribe();
-   privateMessagesUnsubscribe=null;
-  }
-
-  const messagesQuery=query(
-   collection(
-    db,
-    "conversations",
-    conversationId,
-    "privateMessages"
-   ),
-   orderBy("createdAt")
-  );
-
-  privateMessagesUnsubscribe=onSnapshot(
-   messagesQuery,
-   snapshot=>{
-    const area=document.getElementById("privateMessages");
-    area.innerHTML="";
-
-    snapshot.forEach(item=>{
-     const data=item.data();
-
-     const box=document.createElement("div");
-     box.className="msg "+(
-      data.senderId===currentUser.uid
-       ?"privateMine"
-       :"privateOther"
-     );
-
-     const content=document.createElement("div");
-     content.className="msgContent";
-
-     addText(
-      content,
-      "strong",
-      data.senderId===currentUser.uid
-       ?"Vous"
-       :(member.fullName||"Membre")
-     );
-
-     addText(content,"p",data.text||"");
-
-     box.appendChild(content);
-     area.appendChild(box);
-    });
-
-    area.scrollTop=area.scrollHeight;
-   },
-   error=>{
-    document.getElementById("privateStatus").textContent=
-     "Erreur de lecture des messages : "+error.message;
-   }
-  );
-
-  document.getElementById("privateStatus").textContent=
-   "Conversation ouverte avec "+(member.fullName||"ce membre")+".";
-  document.getElementById("privateMessageInput").focus();
-
- }catch(e){
-  alert("Impossible d'ouvrir la conversation : "+e.message);
- }
+  },error=>{document.getElementById("privateStatus").textContent="Erreur de chargement des conversations : "+error.message;});
+ }catch(e){status.textContent="Erreur : "+e.message;}
 };
-
-window.sendPrivateMessage=async()=>{
- if(!currentUser||!currentProfile||currentProfile.status!=="active"){
-  alert("Votre compte doit être actif.");
-  return;
- }
-
- if(!activeConversationId||!activeRecipient){
-  alert("Choisissez d'abord un membre dans la liste.");
-  return;
- }
-
- const input=document.getElementById("privateMessageInput");
- const message=input.value.trim();
-
- if(!message)return;
-
- if(message.length>2000){
-  alert("Le message ne doit pas dépasser 2 000 caractères.");
-  return;
- }
-
+window.openPrivateConversation=async member=>{
+ if(!currentUser||!currentProfile||currentProfile.status!=="active"){alert("Votre compte doit être actif pour envoyer des messages.");return;}
+ if(member.id===currentUser.uid)return;
  try{
-  const conversationRef=doc(
-   db,
-   "conversations",
-   activeConversationId
-  );
-
-  await addDoc(
-   collection(
-    db,
-    "conversations",
-    activeConversationId,
-    "privateMessages"
-   ),
-   {
-    senderId:currentUser.uid,
-    senderName:currentProfile.fullName||currentUser.email,
-    text:message,
-    createdAt:serverTimestamp()
-   }
-  );
-
-  await updateDoc(conversationRef,{
-   lastMessage:message,
-   lastSenderId:currentUser.uid,
-   updatedAt:serverTimestamp()
-  });
-
-  input.value="";
-  document.getElementById("privateStatus").textContent="Message envoyé.";
-
- }catch(e){
-  alert("Envoi impossible : "+e.message);
- }
+  const participants=[currentUser.uid,member.id].sort(),conversationId=participants.join("_"),conversationRef=doc(db,"conversations",conversationId);
+  const conversationSnap=await getDoc(conversationRef);
+  if(!conversationSnap.exists())await setDoc(conversationRef,{participants,lastMessage:"",lastSenderId:"",updatedAt:serverTimestamp()});
+  activeConversationId=conversationId;activeRecipient=member;
+  document.getElementById("privateChatTitle").textContent="Conversation avec "+(member.fullName||"ce membre");
+  document.getElementById("privateStatus").textContent="Conversation ouverte avec "+(member.fullName||"ce membre")+".";
+  if(privateMessagesUnsubscribe){privateMessagesUnsubscribe();privateMessagesUnsubscribe=null;}
+  const messagesQuery=query(collection(db,"conversations",conversationId,"privateMessages"),orderBy("createdAt"));
+  privateMessagesUnsubscribe=onSnapshot(messagesQuery,snapshot=>{
+   const area=document.getElementById("privateMessages");area.innerHTML="";
+   snapshot.forEach(item=>{
+    const data=item.data(),mine=data.senderId===currentUser.uid,div=document.createElement("div");div.className="msg "+(mine?"privateMine":"privateOther");
+    const content=document.createElement("div");content.className="msgContent";
+    addText(content,"strong",mine?"Vous":data.senderName||"Membre");addText(content,"p",data.text||"");
+    const time=data.createdAt?.toDate?.();if(time)addText(content,"div",time.toLocaleString("fr-FR"),"privateTime");
+    div.appendChild(content);area.appendChild(div);
+   });
+   area.scrollTop=area.scrollHeight;
+  },error=>{document.getElementById("privateStatus").textContent="Erreur de chargement des messages : "+error.message;});
+  document.getElementById("privateMessageInput").focus();
+ }catch(e){alert("Impossible d'ouvrir la conversation : "+e.message);}
 };
-
-// =====================================
-// CONNEXION ET CHARGEMENT DU PROFIL
-// =====================================
-
+window.sendPrivateMessage=async()=>{
+ if(!currentUser||!currentProfile||currentProfile.status!=="active"){alert("Votre compte doit être actif.");return;}
+ if(!activeConversationId||!activeRecipient){alert("Choisissez d'abord un membre dans la liste.");return;}
+ const input=document.getElementById("privateMessageInput"),message=input.value.trim();if(!message)return;
+ if(message.length>2000){alert("Le message ne doit pas dépasser 2 000 caractères.");return;}
+ try{
+  const conversationId=activeConversationId;
+  await addDoc(collection(db,"conversations",conversationId,"privateMessages"),{senderId:currentUser.uid,senderName:currentProfile.fullName||currentUser.email,text:message,createdAt:serverTimestamp()});
+  await updateDoc(doc(db,"conversations",conversationId),{lastMessage:message,lastSenderId:currentUser.uid,updatedAt:serverTimestamp()});
+  input.value="";document.getElementById("privateStatus").textContent="Message envoyé.";
+ }catch(e){alert("Envoi impossible : "+e.message);}
+};
 onAuthStateChanged(auth,async user=>{
- currentUser=user;
- currentProfile=null;
- isAdmin=false;
-
- if(privateMessagesUnsubscribe){
-  privateMessagesUnsubscribe();
-  privateMessagesUnsubscribe=null;
- }
-
- if(conversationsUnsubscribe){
-  conversationsUnsubscribe();
-  conversationsUnsubscribe=null;
- }
-
- activeConversationId=null;
- activeRecipient=null;
- privateContacts=[];
-
- const adminNav=document.getElementById("adminNav");
- adminNav.classList.add("hidden");
-
+ currentUser=user;currentProfile=null;isAdmin=false;
+ if(privateMessagesUnsubscribe){privateMessagesUnsubscribe();privateMessagesUnsubscribe=null;}
+ if(conversationsUnsubscribe){conversationsUnsubscribe();conversationsUnsubscribe=null;}
+ stopConversationListeners();
+ if(generalMessagesUnsubscribe){generalMessagesUnsubscribe();generalMessagesUnsubscribe=null;}
+ activeConversationId=null;activeRecipient=null;privateContacts=[];generalUnread=0;privateUnread=0;firstGeneralSnapshot=true;updateBadges();
+ const adminNav=document.getElementById("adminNav");adminNav.classList.add("hidden");
  if(user){
   try{
-   const [profileSnap,adminSnap]=await Promise.all([
-    getDoc(doc(db,"members",user.uid)),
-    getDoc(doc(db,"admins",user.uid))
-   ]);
-
-   if(profileSnap.exists()){
-    currentProfile=profileSnap.data();
-   }
-
+   const [profileSnap,adminSnap]=await Promise.all([getDoc(doc(db,"members",user.uid)),getDoc(doc(db,"admins",user.uid))]);
+   if(profileSnap.exists())currentProfile=profileSnap.data();
    isAdmin=adminSnap.exists()&&adminSnap.data().role==="admin";
-
-  }catch(e){
-   console.error(e);
-  }
+  }catch(e){console.error(e);}
  }
-
  adminNav.classList.toggle("hidden",!isAdmin);
-
  const connected=!!user;
-
- document.getElementById("userStatus").textContent=
-  connected
-   ?"Connecté : "+(currentProfile?.fullName||user.email)
-   :"Connectez-vous pour participer.";
-
- document.getElementById("accountStatus").textContent=
-  connected
-   ?"Vous êtes connecté à la communauté."
-   :"Vous n'êtes pas connecté.";
-
- document.getElementById("photoSection").classList.toggle(
-  "hidden",
-  !connected||!currentProfile
- );
-
+ document.getElementById("userStatus").textContent=connected?"Connecté : "+(currentProfile?.fullName||user.email):"Connectez-vous pour participer.";
+ document.getElementById("accountStatus").textContent=connected?"Vous êtes connecté à la communauté.":"Vous n'êtes pas connecté.";
+ document.getElementById("photoSection").classList.toggle("hidden",!connected||!currentProfile);
  if(connected&&currentProfile){
-
-  const roleNames={
-   student:"Étudiant",
-   teacher_pending:"Enseignant (en attente)",
-   teacher:"Enseignant",
-   teacher_rejected:"Enseignant (demande refusée)"
-  };
-
-  const info=document.getElementById("profileInfo");
-  info.innerHTML="";
-
-  [
-   ["Nom",currentProfile.fullName],
-   ["E-mail",currentProfile.email],
-   ["Statut",roleNames[currentProfile.role]||currentProfile.role],
-   ["Promotion",currentProfile.promotion||"Non applicable"],
-   ["Filière / Département",currentProfile.department||"Non renseigné"],
-   ["État du compte",currentProfile.status||"Non défini"]
-  ].forEach(([k,v])=>{
-   const p=document.createElement("p");
-   const b=document.createElement("strong");
-
-   b.textContent=k+" : ";
-   p.append(b,document.createTextNode(v||"Non renseigné"));
-   info.appendChild(p);
+  const roleNames={student:"Étudiant",teacher_pending:"Enseignant (en attente)",teacher:"Enseignant",teacher_rejected:"Enseignant (demande refusée)"};
+  const info=document.getElementById("profileInfo");info.innerHTML="";
+  [["Nom",currentProfile.fullName],["E-mail",currentProfile.email],["Statut",roleNames[currentProfile.role]||currentProfile.role],["Promotion",currentProfile.promotion||"Non applicable"],["Filière / Département",currentProfile.department||"Non renseigné"],["État du compte",currentProfile.status||"Non défini"]].forEach(([k,v])=>{
+   const p=document.createElement("p"),b=document.createElement("strong");b.textContent=k+" : ";p.append(b,document.createTextNode(v||"Non renseigné"));info.appendChild(p);
   });
-
-  document.getElementById("profilePhoto").src=currentProfile.photoURL||"";
-
+  
+document.getElementById("profilePhoto").src=currentProfile.photoURL||"";
  }else{
-  document.getElementById("profileInfo").textContent=
-   "Connectez-vous pour consulter votre profil.";
-
+  document.getElementById("profileInfo").textContent="Connectez-vous pour consulter votre profil.";
   document.getElementById("profilePhoto").src="";
  }
-
- if(connected&&currentProfile&&currentProfile.status==="active"){
-  loadPrivateData();
- }else{
-  document.getElementById("privateAccessStatus").textContent=
-   "Connectez-vous avec un compte actif pour utiliser la messagerie.";
+ if(connected&&currentProfile&&currentProfile.status==="active")loadPrivateData();
+ else{
+  document.getElementById("privateAccessStatus").textContent="Connectez-vous avec un compte actif pour utiliser la messagerie.";
   document.getElementById("contactList").textContent="Accès non disponible.";
   document.getElementById("conversationList").textContent="Aucune conversation chargée.";
   document.getElementById("privateMessages").innerHTML="";
  }
-});
-
-// =====================================
-// DISCUSSION GÉNÉRALE
-// =====================================
-
-const messagesQuery=query(
- collection(db,"messages"),
- orderBy("createdAt")
-);
-
-onSnapshot(messagesQuery,snapshot=>{
- const area=document.getElementById("chatMessages");
- area.innerHTML="";
-
- snapshot.forEach(item=>{
-  const data=item.data();
-
-  const div=document.createElement("div");
-  div.className="msg";
-
-  const img=document.createElement("img");
-  img.className="msgPhoto";
-  img.alt="Photo du membre";
-  img.src=data.senderPhoto||"";
-
-  const content=document.createElement("div");
-  content.className="msgContent";
-
-  addText(content,"strong",data.senderName||"Membre");
-  addText(content,"p",data.message||"");
-
-  div.append(img,content);
-  area.appendChild(div);
- });
-
- area.scrollTop=area.scrollHeight;
-
-},e=>console.error(e));
-
-window.sendMessage=async()=>{
- if(!currentUser){
-  alert("Connectez-vous d'abord.");
-  return;
- }
-
- if(!currentProfile||currentProfile.status!=="active"){
-  alert("Votre compte doit être actif pour participer aux discussions.");
-  return;
- }
-
- const input=document.getElementById("messageInput");
- const message=input.value.trim();
-
- if(!message)return;
-
- try{
-  await addDoc(collection(db,"messages"),{
-   senderId:currentUser.uid,
-   senderName:currentProfile.fullName||currentUser.email,
-   senderPhoto:currentProfile.photoURL||"",
-   message,
-   promotion:currentProfile.promotion||"",
-   createdAt:serverTimestamp()
+ const messagesQuery=query(collection(db,"messages"),orderBy("createdAt"));
+ generalMessagesUnsubscribe=onSnapshot(messagesQuery,snapshot=>{
+  const area=document.getElementById("chatMessages");
+  snapshot.docChanges().forEach(change=>{
+   if(change.type!=="added")return;const data=change.doc.data();
+   if(firstGeneralSnapshot)return;
+   if(!currentUser||data.senderId===currentUser.uid)return;
+   if(!document.getElementById("chat").classList.contains("hidden"))return;
+   generalUnread++;updateBadges();
+   notifyUser("Nouvelle discussion générale",(data.senderName||"Un membre")+" vient de publier un message.");
   });
-
+  firstGeneralSnapshot=false;area.innerHTML="";
+  snapshot.forEach(item=>{
+   const data=item.data(),div=document.createElement("div");div.className="msg";
+   const img=document.createElement("img");img.className="msgPhoto";img.alt="Photo du membre";img.src=data.senderPhoto||"";
+   const content=document.createElement("div");content.className="msgContent";
+   addText(content,"strong",data.senderName||"Membre");addText(content,"p",data.message||"");
+   const time=data.createdAt?.toDate?.();if(time)addText(content,"div",time.toLocaleString("fr-FR"),"small");
+   div.append(img,content);area.appendChild(div);
+  });
+  area.scrollTop=area.scrollHeight;
+ },e=>console.error("Discussion générale :",e));
+});
+window.sendMessage=async()=>{
+ if(!currentUser){alert("Connectez-vous d'abord.");return;}
+ if(!currentProfile||currentProfile.status!=="active"){alert("Votre compte doit être actif pour participer aux discussions.");return;}
+ const input=document.getElementById("messageInput"),message=input.value.trim();if(!message)return;
+ if(message.length>2000){alert("Le message ne doit pas dépasser 2 000 caractères.");return;}
+ try{
+  await addDoc(collection(db,"messages"),{senderId:currentUser.uid,senderName:currentProfile.fullName||currentUser.email,senderPhoto:currentProfile.photoURL||"",message,promotion:currentProfile.promotion||"",createdAt:serverTimestamp()});
   input.value="";
-
- }catch(e){
-  alert("Envoi impossible : "+e.message);
- }
+ }catch(e){alert("Envoi impossible : "+e.message);}
 };
-
 </script>
 </body>
 </html>
